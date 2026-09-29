@@ -1,0 +1,1389 @@
+{% extends "base.html" %}
+{% block title %}Messages - NEMSU CCMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.msg-page {
+    background: #f8fafc;
+    min-height: 100vh;
+    padding: 20px 0;
+}
+
+.msg-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    overflow: hidden;
+}
+
+.msg-header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px 16px 0 0;
+    padding: 20px 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+}
+
+.msg-header-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0C447C;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    text-align: center;
+}
+
+.msg-header-title i {
+    color: #2563EB;
+}
+
+.msg-header-subtitle {
+    color: #475569;
+    font-size: 14px;
+    margin: 4px 0 0 0;
+    text-align: center;
+    letter-spacing: 0.01em;
+}
+
+.msg-back-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    color: #667eea;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.msg-back-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-2px);
+    color: #3b82f6;
+}
+
+.msg-main-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    /* keep chat area within viewport so input can stay visible */
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.chat-header-modern {
+    background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    will-change: transform;
+}
+
+.admin-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-avatar-modern {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.admin-details h6 {
+    color: white;
+    font-weight: 600;
+    margin: 0;
+    font-size: 16px;
+}
+
+.admin-details small {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+}
+
+.chat-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.secure-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.quick-ask-btn-modern {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.quick-ask-btn-modern:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.messages-container-modern {
+    /* flexible scrollable area between header and input */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: #f8fafc;
+    padding: 20px;
+    padding-bottom: 18px; /* spacing so last message isn't hidden behind input */
+}
+
+.chat-message-modern {
+    display: flex;
+    width: 100%;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-bubble-modern {
+    max-width: 72%;
+    width: auto;
+    display: inline-flex;
+    flex-direction: column;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    padding: 14px 18px;
+    border-radius: 24px;
+}
+
+.bubble-sent-modern {
+    background: linear-gradient(135deg, #0066cc 0%, #004499 100%) !important;
+    color: white !important;
+    margin-left: auto;
+    border-radius: 24px !important;
+}
+
+.chat-message-modern.justify-content-end .message-bubble-modern.bubble-sent-modern {
+    background: linear-gradient(135deg, #0066cc 0%, #004499 100%) !important;
+    color: white !important;
+}
+
+.bubble-received-modern {
+    background: white !important;
+    color: #2d3748 !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    margin-right: auto;
+}
+
+.message-avatar-modern {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.sender-name-modern {
+    font-weight: 600;
+    color: #3b82f6;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.message-meta-modern {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+.message-status-modern {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.delete-btn-modern {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 2px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.delete-btn-modern:hover {
+    opacity: 1;
+}
+
+.quick-msg-bar-modern {
+    background: white;
+    padding: 14px 18px;
+    border-top: 1px solid rgba(226,232,240,0.9);
+    position: sticky;
+    bottom: 80px;
+    z-index: 1055;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    border-radius: 8px;
+}
+
+.quick-msg-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.quick-msg-options-modern {
+    display: flex;
+    gap: 12px;
+    flex-wrap: nowrap;
+    align-items: center;
+    overflow-x: auto;
+}
+
+.quick-msg-btn-modern {
+    background: white;
+    border: 1px solid rgba(226,232,240,0.9);
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    text-align: center;
+    flex: 0 0 auto;
+    min-width: 160px;
+}
+
+.quick-msg-btn-modern:hover {
+    transform: translateY(-2px);
+}
+
+.quick-msg-bar-modern .quick-msg-header {
+    margin-right: 8px;
+}
+
+.quick-msg-bar-modern::after {
+    content: '';
+    display: block;
+    height: 1px;
+    background: rgba(226,232,240,0.85);
+    margin-top: 12px;
+    width: 100%;
+}
+
+
+.msg-input-bar-modern {
+    background: white;
+    padding: 14px 18px;
+    border-top: 1px solid #e2e8f0;
+    position: sticky;
+    bottom: 0;
+    z-index: 1060;
+}
+
+.message-form-modern {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+.attach-btn-modern {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.attach-btn-modern:hover {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+    transform: scale(1.1);
+}
+
+.message-textarea-modern {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    resize: none;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    min-height: 45px;
+    max-height: 120px;
+}
+
+.message-textarea-modern:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.send-btn-modern {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white !important;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+
+.send-btn-modern:hover {
+    transform: scale(1.1);
+}
+
+.tips-bar-modern {
+    background: #f8fafc;
+    padding: 15px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.tips-toggle-modern {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+.tips-content-modern {
+    margin-top: 12px;
+    display: none;
+}
+
+.tip-item-modern {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.tip-icon-modern {
+    width: 32px;
+    height: 32px;
+    background: #10b981;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.tip-content h6 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0 0 2px 0;
+}
+
+.tip-content p {
+    font-size: 12px;
+    color: #718096;
+    margin: 0;
+}
+
+.empty-state-modern {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+}
+
+.empty-state-modern i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-state-modern h5 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #64748b;
+}
+
+.empty-state-modern p {
+    font-size: 14px;
+    margin: 0;
+}
+
+    @media (max-width: 768px) {
+        .msg-container {
+            padding: 0 8px;
+            height: auto;
+            min-height: 0;
+        }
+
+        .msg-header {
+            padding: 12px 12px;
+        }
+
+        .msg-header-title {
+            font-size: 1.25rem;
+            gap: 6px;
+        }
+
+        .msg-header-subtitle {
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .msg-back-btn,
+        .quick-ask-btn-modern {
+            padding: 5px 8px;
+            font-size: 10px;
+        }
+
+        .messages-container-modern {
+            padding: 10px 8px 14px;
+            max-height: calc(100vh - 220px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .msg-main-card {
+            box-shadow: none;
+            border-radius: 14px;
+            min-height: 0;
+        }
+
+        .chat-message-modern {
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .message-bubble-modern {
+            padding: 10px 12px;
+            border-radius: 18px;
+            max-width: 92%;
+            min-width: 0;
+            box-shadow: none;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .bubble-sent-modern,
+        .bubble-received-modern {
+            width: fit-content;
+            max-width: 92%;
+        }
+
+        .message-avatar-modern {
+            width: 30px;
+            height: 30px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+
+        .sender-name-modern {
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .message-meta-modern {
+            font-size: 10px;
+            margin-top: 6px;
+            opacity: 0.8;
+        }
+
+        .quick-msg-bar-modern {
+            padding: 10px 12px;
+            bottom: 68px;
+        }
+
+        .msg-input-bar-modern {
+            padding: 8px 10px;
+            bottom: 0;
+        }
+
+        .message-form-modern {
+            gap: 8px;
+        }
+
+        .attach-btn-modern,
+        .send-btn-modern {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+        }
+
+        .message-textarea-modern {
+            min-height: 38px;
+            padding: 8px 10px;
+            font-size: 13px;
+            max-height: 90px;
+        }
+
+        .quick-msg-options-modern {
+            flex-direction: row;
+            gap: 8px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+        }
+
+        .quick-msg-options-modern::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .quick-msg-options-modern::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.12);
+            border-radius: 3px;
+        }
+
+        .quick-msg-bar-modern {
+            padding: 10px 12px;
+            bottom: 68px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-msg-header {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quick-msg-options-modern {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .quick-msg-btn-modern {
+            flex: 0 0 auto;
+            min-width: 84px;
+            font-size: 10px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            line-height: 1.1;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .quick-msg-btn-modern i {
+            margin-right: 6px;
+            font-size: 12px;
+        }
+
+        .empty-state-modern {
+            padding: 28px 14px;
+        }
+
+        .empty-state-modern i {
+            font-size: 46px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state-modern h5 {
+            font-size: 15px;
+        }
+
+        .empty-state-modern p {
+            font-size: 12px;
+        }
+    }
+    @media (max-width: 480px) {
+        .quick-msg-bar-modern {
+            padding: 6px 8px;
+            bottom: 60px;
+        }
+
+        .quick-msg-header {
+            gap: 4px;
+            margin-bottom: 8px;
+            font-size: 10px;
+        }
+
+        .quick-msg-options-modern {
+            gap: 4px;
+        }
+
+        .quick-msg-btn-modern {
+            padding: 4px 6px;
+            font-size: 9px;
+            min-width: 72px;
+            border-radius: 8px;
+            line-height: 1.1;
+            max-width: 84px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .quick-msg-btn-modern i {
+            margin-right: 4px;
+            font-size: 12px;
+        }
+
+        .quick-msg-btn-modern span {
+            display: inline-block;
+            vertical-align: middle;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-ui-page msg-page ccms-page">
+    <div class="student-ui-container msg-container">
+        <!-- Back Button - Positioned separately -->
+        <!-- Header -->
+        <div class="msg-header sticky-top">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="msg-header-title">
+                        <i class="fas fa-comments"></i> Messages
+                    </h1>
+                    <p class="msg-header-subtitle">Communicate directly with NEMSU administrators</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="quick-ask-btn" class="btn btn-outline-primary btn-sm quick-ask-btn-modern" data-bs-toggle="modal" data-bs-target="#quickAskModal" aria-label="Quick Ask" style="position:relative;z-index:1101;">
+                        <i class="fas fa-robot me-1"></i>Quick Ask
+                    </button>
+                    <span class="status-dot" id="status-dot-header"></span>
+                </div>
+            </div>
+        </div>
+
+    
+
+        <div class="msg-main-card">
+            <!-- Messages Container -->
+            <div id="messages-container" class="messages-container-modern">
+                <div id="chat-empty-state" class="empty-state-modern {% if messages %}d-none{% endif %}">
+                    <i class="fas fa-comments"></i>
+                    <h5>No messages yet.</h5>
+                    <p>Send a message to start the conversation.</p>
+                </div>
+
+                {% for message in messages %}
+            <div class="chat-message-modern {% if message.message_type == 'sent' %}justify-content-end{% else %}justify-content-start{% endif %}"
+                 data-message-id="{{ message.id }}" data-created-at="{{ message.created_at_iso }}">
+                {% if message.message_type == 'received' %}
+                <div class="message-avatar-modern"><i class="fas fa-user-shield"></i></div>
+                {% endif %}
+                <div class="message-bubble-modern {% if message.message_type == 'sent' %}bubble-sent-modern{% else %}bubble-received-modern{% endif %}">
+                    {% if message.message_type == 'received' %}
+                    <div class="sender-name-modern">{{ message.display_name }}</div>
+                    {% endif %}
+                    {% if message.message %}<div>{{ message.message }}</div>{% endif %}
+                    {% if message.attachment_url %}
+                    <div class="mt-2">
+                        {% if message.attachment_type and message.attachment_type.startswith('image/') %}
+                            <a href="{{ message.attachment_url }}" class="img-fluid rounded border" style="max-height:160px;">
+                            <img src="{{ message.attachment_url }}" class="img-fluid rounded border" style="max-height:160px;">
+                        </a>
+                        {% else %}
+                        <a href="{{ message.attachment_url }}" class="btn btn-sm {% if message.message_type == 'sent' %}btn-light{% else %}btn-outline-primary{% endif %}">
+                            <i class="fas fa-file me-1"></i>{{ message.attachment_name or 'Open attachment' }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="message-meta-modern">
+                        <span>{{ message.created_at }}</span>
+                        <span class="message-status-modern">
+                            {% if message.message_type == 'sent' %}
+                            <span class="{% if message.is_read %}seen{% else %}delivered{% endif %}">
+                                {% if message.is_read %}<i class="fas fa-check-double"></i> Seen
+                                {% else %}<i class="fas fa-check"></i> Delivered{% endif %}
+                            </span>
+                            <button class="delete-btn-modern" data-message-id="{{ message.id }}" title="Delete">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- QUICK MESSAGE BUTTONS -->
+        <div class="quick-msg-bar-modern">
+            <div class="quick-msg-header">
+                <i class="fas fa-bolt text-warning"></i>
+                <small class="text-muted fw-semibold">Quick Message</small>
+            </div>
+            <div class="quick-msg-options-modern">
+                <button type="button" class="quick-msg-btn-modern qm-status" data-msg="status">
+                    <i class="fas fa-info-circle me-1"></i>Complaint Update
+                </button>
+                <button type="button" class="quick-msg-btn-modern qm-urgent" data-msg="urgent">
+                    <i class="fas fa-exclamation-triangle me-1"></i>Urgent Matter
+                </button>
+                <button type="button" class="quick-msg-btn-modern qm-submit" data-msg="submit">
+                    <i class="fas fa-calendar-alt me-1"></i>Request Meeting
+                </button>
+                <button type="button" class="quick-msg-btn-modern qm-follow" data-msg="follow">
+                    <i class="fas fa-undo me-1"></i>Reopen Complaint
+                </button>
+                <button type="button" class="quick-msg-btn-modern qm-docs" data-msg="docs">
+                    <i class="fas fa-file-upload me-1"></i>Submit Documents
+                </button>
+            </div>
+        </div>
+
+        <!-- MESSAGE INPUT -->
+        <div class="msg-input-bar-modern">
+            <form id="message-form" class="message-form-modern" enctype="multipart/form-data">
+                <input type="file" id="attachment-input" class="d-none" name="attachment"
+                       accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
+                <button type="button" class="attach-btn-modern" id="attach-btn" title="Attach file">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <textarea id="message-input" class="message-textarea-modern"
+                          placeholder="Type your message... (Enter to send)" rows="1" autocomplete="off"></textarea>
+                <button type="submit" class="send-btn-modern" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+            <div id="attachment-preview" class="small text-primary fw-semibold mt-1 d-none"></div>
+            <div id="typing-hint" class="small text-muted mt-1 d-none">
+                <kbd>Enter</kbd> to send &nbsp;&#183;&nbsp; <kbd>Shift+Enter</kbd> new line
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- QUICK ASK MODAL (System Guide - completely separate from admin messages) -->
+<div class="modal fade" id="quickAskModal" tabindex="-1" aria-labelledby="quickAskLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+                <h5 class="modal-title text-white" id="quickAskLabel">
+                    <i class="fas fa-robot me-2"></i>Quick Ask &mdash; System Guide
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="qa-messages" style="height:320px;overflow-y:auto;background:#f0f4ff;padding:12px;">
+                    <div class="qa-bubble qa-bot mb-2">
+                        <div class="qa-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="qa-text">
+                            Hi! I'm the <strong>NEMSU CCMS Guide</strong>.<br>
+                            Ask me anything about how to use this system! Try a quick topic below or type your question.
+                        </div>
+                    </div>
+                </div>
+                <div class="px-5 pt-2 pb-2 border-top bg-light">
+                    <small class="text-muted fw-semibold d-block mb-1" style="font-size:0.95rem;">Quick Topics:</small>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm qa-topic-btn" data-topic="how_to_submit"><i class="fas fa-file-plus me-1"></i>Submit Complaint</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="check_status"><i class="fas fa-search me-1"></i>Check Status</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="send_message"><i class="fas fa-envelope me-1"></i>Send Message</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="give_feedback"><i class="fas fa-star me-1"></i>Give Feedback</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="what_is_ccms"><i class="fas fa-info-circle me-1"></i>About CCMS</button>
+                    </div>
+                </div>
+                <div class="px-3 py-3 bg-white border-top d-flex gap-1">
+                    <h6><italic>Click any Quick Topic</italic> <strong>above</strong> <italic>to get help.</italic></h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-wrapper {
+    background:#fff; border-radius:12px;
+    box-shadow:0 4px 20px rgba(37,99,235,0.1);
+    overflow:hidden; border:1px solid #e5e7eb;
+    max-width:760px; margin:0 auto;
+}
+.chat-header-bar { background:linear-gradient(135deg,#2563eb,#1d4ed8); min-height:56px; }
+.admin-avatar {
+    width:34px; height:34px; background:rgba(255,255,255,0.2);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:0.9rem; flex-shrink:0;
+}
+.status-dot {
+    width:9px; height:9px; border-radius:50%;
+    background:#9ca3af; display:inline-block; flex-shrink:0;
+    transition:background 0.4s ease;
+}
+.status-dot.online  { background:#22c55e; box-shadow:0 0 0 2px rgba(34,197,94,0.3); }
+.status-dot.offline { background:#6b7280; }
+#messages-container { scroll-behavior:smooth; overflow-anchor: none; }
+#messages-container::-webkit-scrollbar { width:5px; }
+#messages-container::-webkit-scrollbar-track { background:#f0f4ff; }
+#messages-container::-webkit-scrollbar-thumb { background:#c7d2fe; border-radius:4px; }
+.bubble-sent {
+    background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff;
+    padding:9px 14px; border-radius:18px 18px 4px 18px;
+    box-shadow:0 2px 8px rgba(37,99,235,0.2);
+}
+.bubble-received {
+    background:#fff; color:#1f2937;
+    padding:9px 14px; border-radius:18px 18px 18px 4px;
+    border:1px solid #e5e7eb; box-shadow:0 2px 6px rgba(0,0,0,0.07);
+}
+.sender-name { font-size:0.78em; color:#2563eb; }
+.message-meta { font-size:0.7em; opacity:0.75; margin-top:3px; }
+.message-status.seen { color:#60a5fa; }
+.message-status.delivered { color:#9ca3af; }
+.delete-message-btn { color:inherit !important; opacity:0.45; text-decoration:none; }
+.delete-message-btn:hover { opacity:1; }
+.message-avatar {
+    width:27px; height:27px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:0.68rem; align-self:flex-end; flex-shrink:0;
+}
+.quick-msg-bar { background:#f8f9ff; }
+.quick-msg-options { display:flex; flex-wrap:wrap; gap:0.3rem; }
+.quick-msg-btn {
+    font-size:0.80rem; padding:0.28rem 0.65rem;
+    border-radius:20px; font-weight:500; transition:transform 0.12s ease;
+}
+.quick-msg-btn:hover { transform:translateY(-1px); }
+.qm-status  { background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; }
+.qm-urgent  { background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; }
+.qm-submit  { background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; }
+.qm-follow  { background:#fefce8; color:#b45309; border:1px solid #fde68a; }
+.qm-docs    { background:#faf5ff; color:#7c3aed; border:1px solid #ddd6fe; }
+.qm-status:hover  { background:#dbeafe; }
+.qm-urgent:hover  { background:#ffe4e6; }
+.qm-submit:hover  { background:#dcfce7; }
+.qm-follow:hover  { background:#fef9c3; }
+.qm-docs:hover    { background:#ede9fe; }
+.msg-input-bar { background:#fff; }
+.message-textarea {
+    width: 100%;
+    max-width: 800px;
+
+    height: 75px;
+
+    padding: 10px 14px;
+    line-height: 1.4;
+
+    border: 1px solid #d1d5db;
+    border-radius: 16px;
+
+    resize: none;
+    overflow-y: auto;
+
+    font-size: 0.9rem;
+
+    transition: border-color 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+.message-textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.15);
+    outline: 0;
+}
+
+.attach-circle, .send-circle {
+    width:38px; height:38px; border-radius:50% !important;
+    display:flex; align-items:center; justify-content:center;
+    padding:0 !important; flex-shrink:0;
+}
+.tips-bar { background:#fafafa; }
+.tip-item { display:flex; align-items:flex-start; gap:0.45rem; margin-bottom:0.4rem; }
+.tip-icon {
+    width:24px; height:24px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.7rem; flex-shrink:0;
+}
+.chat-time-separator { text-align:center; margin:0.55rem 0; }
+.chat-time-separator-pill {
+    display:inline-block; font-size:0.7rem; color:#6b7280;
+    background:#fff; border:1px solid #e5e7eb;
+    border-radius:999px; padding:0.14rem 0.55rem;
+}
+/* Quick Ask Modal */
+.qa-bubble { display:flex; align-items:flex-start; gap:0.45rem; }
+.qa-avatar {
+    width:27px; height:27px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:0.7rem; flex-shrink:0;
+}
+.qa-avatar-user { background:linear-gradient(135deg,#16a34a,#15803d); }
+.qa-text {
+    background:#fff; border:1px solid #e5e7eb;
+    border-radius:12px 12px 12px 3px;
+    padding:7px 11px; font-size:0.82rem; color:#1f2937;
+    max-width:88%; line-height:1.5;
+}
+.qa-user .qa-text {
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff; border:none; border-radius:12px 12px 3px 12px;
+}
+.qa-topic-btn {
+    font-size:0.72rem; padding:0.22rem 0.55rem;
+    border-radius:20px; border:1px solid #bfdbfe;
+    background:#eff6ff; color:#2563eb; font-weight:500;
+}
+.qa-topic-btn:hover { background:#dbeafe; }
+.modal {
+    position: fixed !important;
+    z-index: 2005 !important;
+}
+.modal-dialog,
+.modal-content {
+    z-index: 2005 !important;
+}
+.modal-backdrop {
+    z-index: 2000 !important;
+}
+.modal-backdrop.show {
+    opacity: 0.45 !important;
+}
+kbd {
+    font-size:0.67rem; background:#f1f5f9;
+    border:1px solid #cbd5e1; border-radius:4px;
+    padding:1px 4px; color:#475569;
+}
+@media (max-width:576px) {
+    .quick-msg-btn { flex:1; min-width:75px; }
+    .chat-wrapper { border-radius:8px; }
+}
+</style>
+
+<script>
+{% if messages %}
+var lastMessageId = {{ messages[-1].id }};
+{% else %}
+var lastMessageId = 0;
+{% endif %}
+
+function updateAdminStatus() {
+    fetch('{{ url_for("admin_online_status") }}')
+        .then(r => r.json())
+        .then(data => {
+            const isOnline = data.is_online === true || data.status === 'online';
+            const lastSeen = data.last_seen || null;
+            document.querySelectorAll('.status-dot').forEach(d => {
+                d.classList.toggle('online', isOnline);
+                d.classList.toggle('offline', !isOnline);
+            });
+            const txt = isOnline ? 'Online now' : (lastSeen ? 'Last seen: ' + lastSeen : 'Currently offline');
+            ['admin-status-header','admin-status-sub'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = txt;
+            });
+        })
+        .catch(() => {
+            ['admin-status-header','admin-status-sub'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = 'Status unavailable';
+            });
+        });
+}
+
+function fetchNewMessages() {
+    fetch('{{ url_for("student_get_new_messages") }}?last_id=' + lastMessageId)
+        .then(res => res.json())
+        .then(data => { if (data.success && data.messages && data.messages.length > 0) location.reload(); })
+        .catch(() => {});
+}
+
+function autoExpandTextarea(el) {
+    const min = 36, max = 110;
+    el.style.height = min + 'px';
+    el.style.height = Math.min(Math.max(el.scrollHeight, min), max) + 'px';
+}
+
+function parseMessageDate(raw) {
+    if (!raw) return null;
+    const d = new Date(String(raw).replace(' ', 'T'));
+    return isNaN(d.getTime()) ? null : d;
+}
+function formatSeparatorTime(date) {
+    const diff = Math.floor((new Date() - date) / 86400000);
+    return diff >= 1
+        ? date.toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' })
+        : date.toLocaleString([], { hour:'numeric', minute:'2-digit' });
+}
+function createSeparator(date) {
+    const el = document.createElement('div');
+    el.className = 'chat-time-separator';
+    el.innerHTML = '<span class="chat-time-separator-pill">' + formatSeparatorTime(date) + '</span>';
+    return el;
+}
+function applyInitialSeparators() {
+    const container = document.getElementById('messages-container');
+    if (!container) return;
+    container.querySelectorAll('.chat-time-separator').forEach(el => el.remove());
+    let prev = null;
+    [...container.querySelectorAll('.chat-message')].forEach(msgEl => {
+        const cur = parseMessageDate(msgEl.dataset.createdAt);
+        if (!cur) return;
+        if (!prev || (cur - prev) / 3600000 >= 1) msgEl.parentNode.insertBefore(createSeparator(cur), msgEl);
+        prev = cur;
+    });
+}
+
+// Quick Ask System Guide responses
+const qaResponses = {
+    how_to_submit: {
+        q: 'How do I submit a complaint?',
+        a: '<strong>How to Submit a Complaint:</strong><br>1. Go to your <strong>Dashboard</strong> and click <em>File Complaint</em> in the menu.<br>2. Select the <strong>Category</strong> (Academic, Facilities, etc.).<br>3. Fill in the <strong>incident date, time, location</strong>, and write a clear <strong>description</strong>.<br>4. Optionally attach a <strong>photo or file</strong> as evidence.<br>5. Click <strong>Submit</strong>. You will receive a Complaint ID - keep it for reference!<br><br>Tip: Use the AI rewrite feature to improve your complaint text.'
+    },
+    check_status: {
+        q: 'How do I check my complaint status?',
+        a: '<strong>How to Check Complaint Status:</strong><br>1. Go to <strong>My Complaints</strong> from the menu.<br>2. You will see all your complaints with their current status:<br><br>Pending = Received, waiting for review<br>In Progress = Admin is working on it<br>Solved = Resolved<br>Rejected = Could not be processed<br><br>3. Click any complaint to see details and admin responses.'
+    },
+    send_message: {
+        q: 'How do I send a message to admin?',
+        a: '<strong>How to Send a Message:</strong><br>1. You are already here! Type your message in the box below and press Enter or the Send button.<br>2. Use <strong>Quick Message</strong> buttons for common requests.<br>3. Attach files using the paperclip button.<br>4. The green dot means the admin is <strong>online</strong> - you may get a faster reply!<br><br>Note: This messaging area is for direct messages to admin. This Quick Ask chat is only for learning how the system works.'
+    },
+    give_feedback: {
+        q: 'How do I give feedback?',
+        a: '<strong>How to Give Feedback:</strong><br>1. Feedback can only be given for <strong>Solved</strong> complaints.<br>2. Go to <strong>Feedback</strong> from the sidebar menu.<br>3. Select the complaint you want to rate.<br>4. Give a <strong>star rating</strong> (1-5) and write an optional comment.<br>5. Click <strong>Submit Feedback</strong>.<br><br>Your feedback helps NEMSU improve the system for all students!'
+    },
+    what_is_ccms: {
+        q: 'What is NEMSU CCMS?',
+        a: '<strong>About NEMSU CCMS:</strong><br>The Complaint and Concern Management System (CCMS) is a confidential digital platform for <strong>NEMSU students</strong> to:<br><br>- Submit complaints and concerns about campus life<br>- Communicate directly with administrators<br>- Track the status of submitted complaints<br>- Provide feedback on resolved issues<br><br>Your privacy is protected. All submissions are handled with confidentiality.<br>Motto: "Your Voice, Our Action. You Matter!"'
+    }
+};
+
+function addQaMessage(text, sender, isHtml) {
+    const container = document.getElementById('qa-messages');
+    const div = document.createElement('div');
+    div.className = 'qa-bubble ' + (sender === 'bot' ? 'qa-bot' : 'qa-user') + ' mb-2';
+    div.style.flexDirection = sender === 'bot' ? 'row' : 'row-reverse';
+    const iconClass = sender === 'bot' ? 'fas fa-robot' : 'fas fa-user-graduate';
+    const avatarClass = sender === 'bot' ? 'qa-avatar' : 'qa-avatar qa-avatar-user';
+    const icon = '<div class="' + avatarClass + '"><i class="' + iconClass + '"></i></div>';
+    const textDiv = document.createElement('div');
+    textDiv.className = 'qa-text';
+    if (isHtml) { textDiv.innerHTML = text; } else { textDiv.textContent = text; }
+    div.innerHTML = icon;
+    div.appendChild(textDiv);
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function handleQaInput(text) {
+    if (!text.trim()) return;
+    addQaMessage(text, 'user', false);
+    const t = text.toLowerCase();
+    let response = null;
+    if (/submit|file|complain|report/i.test(t)) response = qaResponses.how_to_submit;
+    else if (/status|pending|progress|track|check/i.test(t)) response = qaResponses.check_status;
+    else if (/message|send|chat|talk/i.test(t)) response = qaResponses.send_message;
+    else if (/feedback|rate|rating|review/i.test(t)) response = qaResponses.give_feedback;
+    else if (/what is|ccms|system|about/i.test(t)) response = qaResponses.what_is_ccms;
+    setTimeout(function() {
+        if (response) {
+            addQaMessage(response.a, 'bot', true);
+        } else {
+            addQaMessage('I am not sure about that. Try asking about: How to submit a complaint, How to check complaint status, How to send a message, How to give feedback, or tap one of the quick topic buttons!', 'bot', false);
+        }
+    }, 380);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const container   = document.getElementById('messages-container');
+    const msgInput    = document.getElementById('message-input');
+    const attachBtn   = document.getElementById('attach-btn');
+    const attachInput = document.getElementById('attachment-input');
+    const preview     = document.getElementById('attachment-preview');
+    const hint        = document.getElementById('typing-hint');
+
+    function scrollToLatestMessage() {
+        if (!container) return;
+        container.scrollTop = container.scrollHeight;
+        const lastMessage = container.querySelector('.chat-message-modern:last-child');
+        if (lastMessage) {
+            lastMessage.scrollIntoView({ behavior: 'auto', block: 'end', inline: 'nearest' });
+        }
+    }
+
+    applyInitialSeparators();
+    scrollToLatestMessage();
+    setTimeout(scrollToLatestMessage, 50);
+    setTimeout(scrollToLatestMessage, 250);
+
+    setInterval(fetchNewMessages, 3000);
+    updateAdminStatus();
+    setInterval(updateAdminStatus, 30000);
+
+    if (msgInput) {
+        autoExpandTextarea(msgInput);
+        msgInput.addEventListener('input',  function() { autoExpandTextarea(msgInput); });
+        msgInput.addEventListener('paste',  function() { setTimeout(function() { autoExpandTextarea(msgInput); }, 10); });
+        msgInput.addEventListener('focus',  function() { if (hint) hint.classList.remove('d-none'); });
+        msgInput.addEventListener('blur',   function() { if (hint) hint.classList.add('d-none'); });
+        msgInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (this.value.trim()) document.getElementById('message-form').dispatchEvent(new Event('submit'));
+            }
+        });
+    }
+
+    if (attachBtn)  attachBtn.addEventListener('click', function() { if (attachInput) attachInput.click(); });
+    if (attachInput) {
+        attachInput.addEventListener('change', function() {
+            if (this.files[0]) {
+                preview.innerHTML = '<i class="fas fa-paperclip me-1"></i>Attached: <strong>' + this.files[0].name + '</strong>';
+                preview.classList.remove('d-none');
+            } else { preview.classList.add('d-none'); }
+        });
+    }
+
+    // Quick Message buttons (prefill admin message)
+    const quickMsgMessages = {
+        status: "Good day, Admin! I would like to ask for an update regarding my submitted complaint. May I kindly know its current status and any actions taken so far? My complaint ID is: [Please enter your complaint ID]. Thank you for your assistance.",
+
+        urgent: "Good day, Admin! I would like to raise an urgent concern that requires immediate attention. I sincerely hope for your prompt response and assistance regarding this matter. Thank you.",
+
+        submit: "Good day, Admin! I would like to request a meeting or consultation regarding my concern. Kindly let me know your available schedule so that an appointment may be arranged. Thank you very much.",
+
+        follow: "Good day, Admin! I would like to request the reopening and further review of my previously resolved complaint, as I believe that my concern has not yet been fully addressed. I would greatly appreciate your assistance regarding this matter. Thank you.",
+
+        docs: "Good day, Admin! I am submitting supporting document(s) related to my complaint or request. Please find the attached file(s) for your review and verification. Kindly confirm receipt once received. Thank you very much."
+    };
+    document.querySelectorAll('.quick-msg-btn-modern').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const msg = quickMsgMessages[this.dataset.msg];
+            if (msg && msgInput) { msgInput.value = msg; autoExpandTextarea(msgInput); msgInput.focus(); }
+        });
+    });
+
+    // Tips toggle
+    const tipsToggleBtn = document.getElementById('tips-toggle-btn');
+    const tipsContent   = document.getElementById('tips-content');
+    const tipsChevron   = document.getElementById('tips-chevron');
+    if (tipsToggleBtn) {
+        tipsToggleBtn.addEventListener('click', function() {
+            const isShown = tipsContent.style.display !== 'none';
+            tipsContent.style.display = isShown ? 'none' : 'block';
+            tipsChevron.style.transform = isShown ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+    }
+
+    // Quick Ask modal — use Bootstrap data attributes where possible and guard against JS errors
+    try {
+        const quickAskBtn = document.getElementById('quick-ask-btn');
+        if (quickAskBtn && typeof bootstrap === 'object' && bootstrap && typeof bootstrap.Modal === 'function') {
+            quickAskBtn.addEventListener('click', function () {
+                const modalEl = document.getElementById('quickAskModal');
+                if (!modalEl) return;
+                try {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                } catch (err) {
+                    // If Bootstrap API fails, rely on data attributes (the button already has them)
+                    console.warn('Bootstrap modal failed to open programmatically, falling back to data attributes.', err);
+                }
+            });
+        }
+    } catch (e) {
+        console.error('Quick Ask initialization error:', e);
+    }
+
+    // Quick Ask topic buttons
+    document.querySelectorAll('.qa-topic-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const topic = this.dataset.topic;
+            const resp  = qaResponses[topic];
+            if (resp) {
+                addQaMessage(resp.q, 'user', false);
+                setTimeout(function() { addQaMessage(resp.a, 'bot', true); }, 350);
+            }
+        });
+    });
+
+    // Quick Ask input
+    const qaInput   = document.getElementById('qa-input');
+    const qaSendBtn = document.getElementById('qa-send-btn');
+    function fireQaInput() {
+        const val = qaInput.value.trim();
+        if (!val) return;
+        handleQaInput(val);
+        qaInput.value = '';
+    }
+    if (qaSendBtn) qaSendBtn.addEventListener('click', fireQaInput);
+    if (qaInput) {
+        qaInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); fireQaInput(); }
+        });
+    }
+
+    // Delete message handler removed (delete button hidden)
+});
+
+document.getElementById('message-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const msgInput    = document.getElementById('message-input');
+    const attachInput = document.getElementById('attachment-input');
+    const preview     = document.getElementById('attachment-preview');
+    const sendBtn     = document.getElementById('send-btn');
+    const text = msgInput.value.trim();
+    if (!text && !(attachInput.files && attachInput.files[0])) return;
+    sendBtn.disabled = true;
+    const originalBtnHtml = sendBtn.innerHTML;
+    sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    const fd = new FormData();
+    fd.append('message', text);
+    if (attachInput.files[0]) fd.append('attachment', attachInput.files[0]);
+
+    // Optimistic UI: add temp message
+    const tempId = 't' + Date.now() + Math.floor(Math.random()*1000);
+    const tempMessage = {
+        id: null,
+        temp_id: tempId,
+        message: text,
+        display_name: 'You',
+        message_type: 'sent',
+        created_at: new Date().toLocaleTimeString(),
+        attachment_url: attachInput.files[0] ? URL.createObjectURL(attachInput.files[0]) : null,
+        attachment_name: attachInput.files[0] ? attachInput.files[0].name : null,
+        attachment_type: attachInput.files[0] ? attachInput.files[0].type : null,
+        created_at_iso: new Date().toISOString()
+    };
+    addMessageToUI(tempMessage, 'sent');
+
+    fetch('{{ url_for("student_send_message") }}', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                // mark temp message delivered
+                const el = document.querySelector(`.chat-message-modern[data-temp-id="${tempId}"]`);
+                if (el) {
+                    el.dataset.messageId = data.message && data.message.id ? data.message.id : '';
+                    const status = el.querySelector('.delivered-status');
+                    if (status) status.innerHTML = '<i class="fas fa-check-circle"></i> Delivered';
+                }
+                // clear input
+                msgInput.value = '';
+                msgInput.style.height = '36px';
+                attachInput.value = '';
+                if (preview) preview.classList.add('d-none');
+            } else {
+                alert(data.message || 'Failed to send message.');
+                const el = document.querySelector(`.chat-message-modern[data-temp-id="${tempId}"]`);
+                if (el) {
+                    const status = el.querySelector('.delivered-status');
+                    if (status) status.innerHTML = '<i class="fas fa-times text-danger"></i> Failed';
+                }
+            }
+        })
+        .catch(function() {
+            alert('Network error. Please try again.');
+            const el = document.querySelector(`.chat-message-modern[data-temp-id="${tempId}"]`);
+            if (el) {
+                const status = el.querySelector('.delivered-status');
+                if (status) status.innerHTML = '<i class="fas fa-times text-danger"></i> Failed';
+            }
+        })
+        .finally(function() {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = originalBtnHtml;
+        });
+});
+
+// Simple function to add a message to the UI (used for optimistic updates)
+function addMessageToUI(message, type) {
+    const container = document.getElementById('messages-container');
+    if (!container) return;
+    const createdAt = message.created_at || (new Date()).toLocaleTimeString();
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'chat-message-modern mb-3 d-flex ' + (type === 'sent' ? 'justify-content-end' : 'justify-content-start');
+    if (message.temp_id) messageDiv.dataset.tempId = message.temp_id;
+    messageDiv.dataset.messageId = message.id || '';
+    messageDiv.dataset.createdAt = message.created_at_iso || '';
+
+    const bubbleClass = type === 'sent' ? 'bg-primary text-white' : 'bg-white border';
+    const messageHtml = message.message ? '<div class="mb-1">' + escapeHtml(message.message) + '</div>' : '';
+    const attachmentHtml = message.attachment_url ? ( (message.attachment_type || '').startsWith('image/') ? `<div class="mt-2"><a href="${message.attachment_url}" target="_blank" rel="noopener"><img src="${message.attachment_url}" class="img-fluid rounded border" style="max-height:160px;" alt="${escapeHtml(message.attachment_name || 'Image')}"></a></div>` : `<div class="mt-2"><a href="${message.attachment_url}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary"><i class="fas fa-file me-1"></i>${escapeHtml(message.attachment_name || 'Attachment')}</a></div>` ) : '';
+
+    const statusHtml = type === 'sent' ? `<div class="mt-2 delivered-status small text-white d-flex justify-content-end" style="opacity:0.9"><i class="fas fa-check-circle"></i> Sent</div>` : '';
+
+    messageDiv.innerHTML = `<div class="message-bubble ${bubbleClass}" style="max-width:75%; padding:12px 16px; border-radius:18px; word-wrap:break-word;">${type === 'received' ? '<div class="fw-bold mb-1" style="font-size:0.85rem;">' + escapeHtml(message.display_name || '') + '</div>' : ''}${messageHtml}${attachmentHtml}<div class="d-flex justify-content-between align-items-center gap-2 mt-2" style="font-size:0.75rem; opacity:0.75;"><span>${escapeHtml(message.created_at || '')}</span></div>${statusHtml}</div>`;
+
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+}
+</script>
+{% endblock %}

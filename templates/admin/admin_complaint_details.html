@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Details - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 ccms-page">
+    <div class="d-flex gap-2 mb-4">
+        <a href="{{ url_for('manage_complaints') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Complaints
+        </a>
+    </div>
+    <div class="text-center mb-4">
+        <h2 class="page-title"><i class="fas fa-file-alt me-2"></i>Complaint Details #{{ complaint.id }}</h2>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Complaint Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="card-title mb-0">Complaint Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Complaint ID:</strong> #{{ complaint.id }}</p>
+                            <p><strong>Student Name:</strong> <em>{{ complaint.full_name }}</em></p>
+                            <p><strong>Student ID:</strong> {{ complaint.student_id }}</p>
+                            <p><strong>Student Email:</strong> {{ complaint.email }}</p>
+                            <p><strong>Category:</strong> <em>{{ complaint.category_name }}</em></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Status:</strong>
+                                <span class="badge
+                                    {% if complaint.status == 'Pending' %}bg-warning
+                                    {% elif complaint.status == 'In Progress' %}bg-info
+                                    {% elif complaint.status == 'Rejected' %}badge-rejected
+                                    {% else %}bg-success{% endif %}">
+                                    {{ complaint.status }}
+                                </span>
+                            </p>
+                            <p><strong>Date Submitted:</strong> {{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p><strong>Last Updated:</strong> {{ complaint.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p><strong>Incident Date:</strong> {{ complaint.incident_date }}</p>
+                            <p><strong>Incident Time:</strong> {{ complaint.incident_time }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <p><strong>Location:</strong> {{ complaint.location }}</p>
+                        <p class="text-center"><strong>Description:</strong></p>
+                        <div class="border rounded p-3 bg-light border-primary" style="border-width: 2px; border-color: #0d6efd !important; background-color: #f8f9ff !important;">
+                            {{ complaint.description }}
+                        </div>
+                    </div>
+
+                    {% if complaint.photo_path %}
+                    <div class="mt-3 text-center">
+                        <p><strong>Attached Evidence:</strong></p>
+                        <img src="{{ url_for('static', filename='uploads/' + complaint.photo_path) }}"
+                             class="img-fluid rounded shadow-sm mx-auto d-block" style="max-height: 300px;"
+                             alt="Complaint evidence">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Admin Response Form -->
+            <div class="card mb-4">
+                <div class="card-header {% if complaint.status == 'Solved' %}bg-secondary{% else %}bg-success{% endif %} text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-reply me-2"></i>
+                        {% if complaint.status == 'Solved' %}Complaint Closed{% else %}Respond to Complaint{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if complaint.status == 'Solved' %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-lock me-2"></i>
+                        <strong>This complaint has been resolved and is now closed.</strong><br>
+                        <small class="text-muted">You can reopen it if follow-up action is required.</small>
+                    </div>
+                    <form method="POST" class="text-center mt-3">
+                        <input type="hidden" name="reopen_complaint" value="1">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-redo me-2"></i>Reopen Complaint
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="POST">
+                        <div class="mb-3">
+                            <div class="text-center mb-2">
+                                <label for="status" class="form-label fw-bold">Update Status</label>
+                            </div>
+                            <div class="input-group input-group-sm mx-auto" style="max-width: 220px;">
+                                <select class="form-select form-select-sm status-select" id="status" name="status" required style="width: 100%;">
+                                    <option value="Pending" {% if complaint.status =='Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="In Progress" {% if complaint.status =='In Progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="Solved" {% if complaint.status =='Solved' %}selected{% endif %}>Solved</option>
+                                    <option value="Rejected" {% if complaint.status =='Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="text-center mb-2">
+                                <label for="response" class="form-label fw-bold">Your Response</label>
+                            </div>
+                            <textarea class="form-control" id="response" name="response" rows="15" style="min-height: 300px;"
+                                      placeholder="Enter your detailed response to student. Please provide comprehensive information and clear explanations to help resolve this matter effectively..." required></textarea>
+                            <div class="form-text">This response will be visible to the student.</div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Response
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Response History at Bottom -->
+    {% if responses %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>Response History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for response in responses %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-0">{{ response.admin_name }}</h6>
+                                <small class="text-muted">Administrator</small>
+                            </div>
+                            <small class="text-muted">{{ response.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-0">{{ response.response }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Bottom Section with Quick Actions, Student Info, and Timeline -->
+    <div class="row mt-4">
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="mailto:{{ complaint.email }}" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-envelope me-2"></i>Email Student
+                        </a>
+                        <a href="{{ url_for('admin_messages') }}?student_id={{ complaint.student_id }}"
+                           class="btn btn-outline-info text-start">
+                            <i class="fas fa-comment me-2"></i>Send Message
+                        </a>
+                        <button onclick="window.print()" class="btn btn-outline-secondary text-start">
+                            <i class="fas fa-print me-2"></i>Print Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Student Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">Student Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="student_name" class="form-label fw-bold">Student Name:</label>
+                                <input type="text" class="form-control" id="student_name" name="student_name" value="{{ complaint.full_name }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="student_id" class="form-label fw-bold">Student ID:</label>
+                                <input type="text" class="form-control" id="student_id" name="student_id" value="{{ complaint.student_id }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="student_email" class="form-label fw-bold">Email:</label>
+                                <input type="email" class="form-control" id="student_email" name="student_email" value="{{ complaint.email }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="total_complaints" class="form-label fw-bold">Total Complaints:</label>
+                                <input type="number" class="form-control" id="total_complaints" name="total_complaints" value="{{ total_complaints or 0 }}" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Status Timeline -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">Status Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item {% if complaint.status != 'Pending' %}completed{% endif %}">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6>Submitted</h6>
+                                <small>{{ complaint.created_at.strftime('%b %d, %Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if complaint.status == 'In Progress' or complaint.status == 'Solved' %}completed{% endif %}">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6>Under Review</h6>
+                                <small>Being processed</small>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if complaint.status == 'Solved' %}completed{% endif %}">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6>Resolved</h6>
+                                <small>Complaint solved</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid white;
+}
+
+.timeline-content {
+    padding-bottom: 10px;
+}
+
+.timeline-item.completed .timeline-marker {
+    background-color: #28a745 !important;
+}
+
+.timeline-item:not(.completed) .timeline-marker {
+    background-color: #6c757d !important;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 20px;
+    bottom: -20px;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+/* Fix for Update Status dropdown icon positioning */
+.input-group-sm .input-group-text {
+    order: 2;
+}
+
+.input-group-sm .form-select {
+    order: 1;
+    flex: 1;
+}
+
+.input-group-sm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Smooth transitions for better user experience */
+.card {
+    transition: all 0.3s ease;
+    border-radius: 0.375rem;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    transition: all 0.3s ease;
+}
+
+.btn {
+    transition: all 0.3s ease;
+    border-radius: 0.375rem;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    border-color: #218838;
+}
+
+.btn-outline-primary:hover {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+.btn-outline-info:hover {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+    color: white;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+
+.form-control, .form-select {
+    transition: all 0.2s ease;
+    border-color: #ced4da;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.badge {
+    transition: all 0.2s ease;
+}
+
+.badge-rejected {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+.badge:hover {
+    transform: scale(1.1);
+}
+
+/* Fade in animation for page load */
+.card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Smooth transitions for timeline items */
+.timeline-item {
+    transition: all 0.3s ease;
+}
+
+.timeline-marker {
+    transition: all 0.3s ease;
+}
+
+.timeline-item:hover .timeline-marker {
+    transform: scale(1.2);
+    background-color: #1e7e34;
+}
+
+/* Professional NEMSU branding */
+.text-primary {
+    color: #0d6efd !important;
+}
+
+.bg-success {
+    background-color: #198754 !important;
+}
+
+.bg-info {
+    background-color: #17a2b8 !important;
+}
+
+.bg-warning {
+    background-color: #ffc107 !important;
+}
+
+.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+.status-select {
+    color: #fff;
+    font-weight: 600;
+    border: 1px solid transparent;
+    text-align: center;
+    text-align-last: center;
+    -moz-text-align-last: center;
+    appearance: none;
+    -webkit-appearance: none;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.status-select.status-pending {
+    background-color: #f59e0b;
+}
+
+.status-select.status-in-progress {
+    background-color: #0ea5e9;
+}
+
+.status-select.status-solved {
+    background-color: #198754;
+}
+
+.status-select.status-rejected {
+    background-color: #dc3545;
+}
+
+.status-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.bg-secondary {
+    background-color: #6c757d !important;
+}
+</style>
+
+<script>
+(function () {
+    const statusField = document.getElementById('status');
+    const responseField = document.getElementById('response');
+    const categoryName = "{{ complaint.category_name|e }}";
+    const studentName = "{{ complaint.full_name|e }}";
+
+    if (!statusField || !responseField) {
+        return;
+    }
+
+    const statusTemplates = {
+        "Pending": `Good day, ${studentName}.
+
+We would like to inform you that your complaint regarding ${categoryName} is currently pending review. Our team is in the process of evaluating the details of your concern to ensure that it is handled appropriately.
+
+We kindly ask for your patience as we work towards resolving this matter. Rest assured that We will provide updates as soon as progress is made.
+
+Thank you for your understanding and cooperation.`,
+        "Solved": `Good day, ${studentName}.
+
+We are pleased to inform you that your complaint regarding ${categoryName} has been successfully resolved. Our team has carefully reviewed the matter and taken the necessary actions to address your concern.
+
+We sincerely appreciate your patience, understanding, and cooperation throughout the process. Should you have any further concerns or require additional assistance, please do not hesitate to reach out.
+
+Thank you.`,
+        "In Progress": `Good day, ${studentName}.
+
+This is to inform you that Your complaint regarding ${categoryName} is currently in progress. Our team is actively working on addressing your concern and ensuring that appropriate actions are taken.
+
+We appreciate your patience and understanding while We continue to resolve this matter. Further updates will be provided once the process is completed.
+
+Thank you for your cooperation.`,
+        "Rejected": `Good day, ${studentName}.
+
+We regret to inform you that your complaint regarding ${categoryName} has been reviewed and, after careful evaluation, has not met the necessary criteria for further action. As a result, it has been marked as rejected.
+
+If you believe additional information may support your concern, you are welcome to submit a new complaint or contact the administration for further clarification.
+
+Thank you for your understanding.`
+    };
+
+    function updateStatusStyle() {
+        const selectedStatus = statusField.value;
+        const classMap = {
+            'Pending': 'status-pending',
+            'In Progress': 'status-in-progress',
+            'Solved': 'status-solved',
+            'Rejected': 'status-rejected'
+        };
+        statusField.classList.remove('status-pending', 'status-in-progress', 'status-solved', 'status-rejected');
+        statusField.classList.add(classMap[selectedStatus] || 'status-pending');
+    }
+
+    function applyTemplateByStatus() {
+        const selectedStatus = statusField.value;
+        responseField.value = statusTemplates[selectedStatus] || '';
+        updateStatusStyle();
+    }
+
+    statusField.addEventListener('change', applyTemplateByStatus);
+
+    // Auto-fill and style on first load.
+    if (!responseField.value.trim()) {
+        applyTemplateByStatus();
+    } else {
+        updateStatusStyle();
+    }
+})();
+</script>
+{% endblock %}

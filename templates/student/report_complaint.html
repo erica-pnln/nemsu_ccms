@@ -1,0 +1,1545 @@
+{% extends "base.html" %}
+
+{% block title %}Report Complaint - NEMSU CCMS{% endblock %}
+
+{% block content %}
+
+<div class="student-ui-page rc-page ccms-page">
+
+    <!-- Back button -->
+    <div class="rc-layout">
+
+        <!-- ── LEFT: FORM ─────────────────────────────────── -->
+        <div class="rc-form-col">
+
+            <!-- Page Header -->
+            <div class="rc-header">
+                <div class="rc-header-icon">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <div>
+                    <h1 class="rc-header-title">Submit a Complaint</h1>
+                    <p class="rc-header-sub">Fill out the form below clearly and completely for faster resolution.</p>
+                </div>
+            </div>
+
+            <!-- Step Progress -->
+            <div class="rc-steps">
+                <div class="rc-step active" data-step="1">
+                    <div class="rc-step-num">1</div>
+                    <span class="rc-step-label">Incident Details</span>
+                </div>
+                <div class="rc-step-line"></div>
+                <div class="rc-step" data-step="2">
+                    <div class="rc-step-num">2</div>
+                    <span class="rc-step-label">Description</span>
+                </div>
+                <div class="rc-step-line"></div>
+                <div class="rc-step" data-step="3">
+                    <div class="rc-step-num">3</div>
+                    <span class="rc-step-label">Evidence</span>
+                </div>
+                <div class="rc-step-line"></div>
+                <div class="rc-step" data-step="4">
+                    <div class="rc-step-num">4</div>
+                    <span class="rc-step-label">Review</span>
+                </div>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="complaintForm">
+
+                <!-- ── STEP 1: Incident Details ── -->
+                <div class="rc-card" id="step-1">
+                    <div class="rc-card-head">
+                        <span class="rc-card-num">01</span>
+                        <div>
+                            <div class="rc-card-title">Incident Details</div>
+                            <div class="rc-card-sub">When, where, and what type of issue occurred</div>
+                        </div>
+                    </div>
+                    <div class="rc-card-body">
+
+                        <div class="rc-field-group">
+                            <label for="category" class="rc-label">
+                                <i class="fas fa-tag rc-label-icon"></i>
+                                Complaint Category <span class="rc-required">*</span>
+                            </label>
+                            <select class="rc-select" id="category" name="category" required>
+                                <option value="" selected disabled>Select a category…</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}"
+                                    {% if form_data and form_data.get('category')|string == category.id|string %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rc-row-2">
+                            <div class="rc-field-group">
+                                <label for="incident_date" class="rc-label">
+                                    <i class="fas fa-calendar rc-label-icon"></i>
+                                    Date of Incident <span class="rc-required">*</span>
+                                </label>
+                                <input type="date" class="rc-input" id="incident_date" name="incident_date"
+                                       value="{{ form_data.get('incident_date', '') if form_data else '' }}" required>
+                            </div>
+                            <div class="rc-field-group">
+                                <label for="incident_time" class="rc-label">
+                                    <i class="fas fa-clock rc-label-icon"></i>
+                                    Time of Incident <span class="rc-required">*</span>
+                                </label>
+                                <input type="time" class="rc-input" id="incident_time" name="incident_time"
+                                       value="{{ form_data.get('incident_time', '') if form_data else '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="rc-field-group">
+                            <label for="location" class="rc-label">
+                                <i class="fas fa-map-marker-alt rc-label-icon"></i>
+                                Location <span class="rc-required">*</span>
+                            </label>
+                            <input type="text" class="rc-input" id="location" name="location"
+                                   value="{{ form_data.get('location', '') if form_data else '' }}"
+                                   placeholder="e.g. Building A, Room 204 or Library Lobby" required>
+                            <div class="rc-hint">Be as specific as possible — building, floor, room number.</div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ── STEP 2: Description ── -->
+                <div class="rc-card" id="step-2">
+                    <div class="rc-card-head">
+                        <span class="rc-card-num">02</span>
+                        <div>
+                            <div class="rc-card-title">Complaint Description</div>
+                            <div class="rc-card-sub">Describe the incident clearly and factually</div>
+                        </div>
+                    </div>
+                    <div class="rc-card-body">
+
+                        <div class="rc-field-group">
+                            <label for="description" class="rc-label">
+                                <i class="fas fa-align-left rc-label-icon"></i>
+                                Detailed Description <span class="rc-required">*</span>
+                            </label>
+                            <textarea class="rc-textarea" id="description" name="description" rows="6"
+                                      placeholder="Describe exactly what happened, who was involved, and any other relevant context. The more detail you provide, the faster your case can be processed."
+                                      required>{{ form_data.get('description', '') if form_data else '' }}</textarea>
+                            <div class="rc-desc-footer">
+                                <span class="rc-char-count"><span id="charCount">0</span> characters</span>
+                                <span class="rc-ai-inline-status" id="aiInlineStatus"></span>
+                            </div>
+                        </div>
+
+                        {% if moderation_notice %}
+                        <div id="moderationNoticeAlert" class="rc-alert rc-alert--warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div><strong>Notice:</strong> {{ moderation_notice }}</div>
+                        </div>
+                        {% endif %}
+
+                        <!-- ── AI Writing Assistant & Validation System ── -->
+                        <div id="aiAssistantPanel" class="rc-ai-panel d-none">
+                            <div class="rc-ai-panel-head">
+                                <div class="rc-ai-panel-title">
+                                    <i class="fas fa-robot"></i> AI Writing Assistant
+                                </div>
+                                <span id="aiPanelBadge" class="rc-ai-badge"></span>
+                            </div>
+                            <div class="rc-ai-summary" id="aiSummaryText"></div>
+
+                            <div class="rc-ai-checklist" id="aiChecklist"></div>
+
+                            <div class="rc-ai-rewrite-cta d-none" id="aiRewriteCta">
+                                <div class="rc-ai-rewrite-msg">
+                                    <i class="fas fa-triangle-exclamation"></i>
+                                    <span>Critical issues must be resolved before this complaint can be submitted.</span>
+                                </div>
+                                <button type="button" class="rc-rewrite-btn" id="rewriteDescriptionBtn">
+                                    <i class="fas fa-wand-magic-sparkles"></i>
+                                    <span id="rewriteBtnLabel">Rewrite to Formal Form</span>
+                                </button>
+                            </div>
+
+                            <div id="suggestedRewritePanel" class="rc-suggestion-panel d-none">
+                                <div class="rc-suggestion-header">
+                                    <i class="fas fa-magic"></i> AI-Rewritten Version
+                                </div>
+                                <div class="rc-suggestion-body" id="suggestedRewriteText"></div>
+                                <button type="button" class="rc-use-suggestion-btn" id="useSuggestedRewriteBtn">
+                                    <i class="fas fa-check"></i> Use This Version
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="rewriteStatus" class="rc-status-msg"></div>
+
+                        {% if validation_result %}
+                        <script id="initialAnalysisData" type="application/json">{{ validation_result | tojson }}</script>
+                        {% endif %}
+                        {% if rewritten_suggestion %}
+                        <script id="initialRewriteSuggestion" type="application/json">{{ rewritten_suggestion | tojson }}</script>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- ── STEP 3: Evidence ── -->
+                <div class="rc-card" id="step-3">
+                    <div class="rc-card-head">
+                        <span class="rc-card-num">03</span>
+                        <div>
+                            <div class="rc-card-title">Supporting Evidence <span class="rc-optional-tag">Optional</span></div>
+                            <div class="rc-card-sub">Attach photos, documents, or files that support your complaint</div>
+                        </div>
+                    </div>
+                    <div class="rc-card-body">
+
+                        <div class="rc-upload-zone" id="uploadZone">
+                            <input type="file" class="rc-upload-input" id="photo" name="photo" accept="image/*,.pdf">
+                            <div class="rc-upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                            <div class="rc-upload-text">
+                                <strong>Click to upload</strong> or drag and drop
+                            </div>
+                            <div class="rc-upload-hint">JPG, PNG, GIF, PDF — max 16 MB</div>
+                            <div class="rc-upload-preview d-none" id="uploadPreview"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ── STEP 4: Review & Submit ── -->
+                <div class="rc-card rc-card--review" id="step-4">
+                    <div class="rc-card-head">
+                        <span class="rc-card-num">04</span>
+                        <div>
+                            <div class="rc-card-title">Review & Submit</div>
+                            <div class="rc-card-sub">Confirm your information before sending</div>
+                        </div>
+                    </div>
+                    <div class="rc-card-body">
+
+                        <div class="rc-info-notice">
+                            <div class="rc-info-notice-icon"><i class="fas fa-shield-alt"></i></div>
+                            <ul class="rc-info-list">
+                                <li><i class="fas fa-lock"></i> All complaints are treated <strong>confidentially</strong></li>
+                                <li><i class="fas fa-bell"></i> You will receive updates via your <strong>Messages</strong></li>
+                                <li><i class="fas fa-gavel"></i> False complaints may lead to <strong>disciplinary action</strong></li>
+                                <li><i class="fas fa-clock"></i> Expected response time: <strong>24–48 hours</strong></li>
+                            </ul>
+                        </div>
+
+                        <div class="rc-submit-row">
+                            <button type="submit" class="rc-submit-btn" id="submitBtn">
+                                <i class="fas fa-paper-plane"></i>
+                                Submit Complaint
+                            </button>
+                            <a href="{{ url_for('student_dashboard') }}" class="rc-cancel-btn">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- ── RIGHT: SIDEBAR GUIDE ───────────────────────── -->
+        <div class="rc-sidebar">
+
+            <div class="rc-guide-card">
+                <div class="rc-guide-title">
+                    <i class="fas fa-list-ul"></i> Categories Guide
+                </div>
+                <div class="rc-guide-cats">
+                    <div class="rc-cat-item">
+                        <span class="rc-cat-dot" style="background:#3b82f6;"></span>
+                        <div>
+                            <div class="rc-cat-name">Academic Issues</div>
+                            <div class="rc-cat-desc">Grades, course materials, faculty concerns</div>
+                        </div>
+                    </div>
+                    <div class="rc-cat-item">
+                        <span class="rc-cat-dot" style="background:#f59e0b;"></span>
+                        <div>
+                            <div class="rc-cat-name">Facilities</div>
+                            <div class="rc-cat-desc">Broken equipment, maintenance issues</div>
+                        </div>
+                    </div>
+                    <div class="rc-cat-item">
+                        <span class="rc-cat-dot" style="background:#ef4444;"></span>
+                        <div>
+                            <div class="rc-cat-name">Safety Concerns</div>
+                            <div class="rc-cat-desc">Security, health hazards</div>
+                        </div>
+                    </div>
+                    <div class="rc-cat-item">
+                        <span class="rc-cat-dot" style="background:#8b5cf6;"></span>
+                        <div>
+                            <div class="rc-cat-name">Administrative</div>
+                            <div class="rc-cat-desc">Registration, documents, fees</div>
+                        </div>
+                    </div>
+                    <div class="rc-cat-item">
+                        <span class="rc-cat-dot" style="background:#10b981;"></span>
+                        <div>
+                            <div class="rc-cat-name">Other</div>
+                            <div class="rc-cat-desc">Any issue not listed above</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rc-guide-card rc-guide-card--tips">
+                <div class="rc-guide-title">
+                    <i class="fas fa-lightbulb"></i> Tips for a Strong Report
+                </div>
+                <ul class="rc-tips-list">
+                    <li>
+                        <span class="rc-tip-icon">✓</span>
+                        <span>Be <strong>specific</strong> — include names, room numbers, and exact times</span>
+                    </li>
+                    <li>
+                        <span class="rc-tip-icon">✓</span>
+                        <span>Stay <strong>factual</strong> — describe only what you witnessed</span>
+                    </li>
+                    <li>
+                        <span class="rc-tip-icon">✓</span>
+                        <span>The <strong>AI Writing Assistant</strong> checks your description automatically — use <strong>Rewrite to Formal Form</strong> to fix issues instantly</span>
+                    </li>
+                    <li>
+                        <span class="rc-tip-icon">✓</span>
+                        <span>Attach <strong>evidence</strong> whenever possible — photos or documents help</span>
+                    </li>
+                    <li>
+                        <span class="rc-tip-icon">✗</span>
+                        <span>Avoid <strong>emotional language</strong> or personal attacks</span>
+                    </li>
+                    <li>
+                        <span class="rc-tip-icon">✗</span>
+                        <span>Do <strong>not</strong> submit duplicate complaints for the same issue</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="rc-guide-card rc-guide-card--status">
+                <div class="rc-guide-title">
+                    <i class="fas fa-tasks"></i> What Happens Next
+                </div>
+                <div class="rc-timeline">
+                    <div class="rc-tl-item">
+                        <div class="rc-tl-dot rc-tl-dot--done"><i class="fas fa-check"></i></div>
+                        <div class="rc-tl-content">
+                            <div class="rc-tl-label">Submitted</div>
+                            <div class="rc-tl-desc">Your complaint is received and logged</div>
+                        </div>
+                    </div>
+                    <div class="rc-tl-item">
+                        <div class="rc-tl-dot"><span>2</span></div>
+                        <div class="rc-tl-content">
+                            <div class="rc-tl-label">Under Review</div>
+                            <div class="rc-tl-desc">Admin reviews your case within 24–48 hrs</div>
+                        </div>
+                    </div>
+                    <div class="rc-tl-item">
+                        <div class="rc-tl-dot"><span>3</span></div>
+                        <div class="rc-tl-content">
+                            <div class="rc-tl-label">Response</div>
+                            <div class="rc-tl-desc">You receive a message with updates</div>
+                        </div>
+                    </div>
+                    <div class="rc-tl-item">
+                        <div class="rc-tl-dot"><span>4</span></div>
+                        <div class="rc-tl-content">
+                            <div class="rc-tl-label">Resolved</div>
+                            <div class="rc-tl-desc">Case closed with an outcome</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Processing overlay -->
+<div id="complaint-processing-overlay" class="rc-overlay d-none">
+    <div class="rc-overlay-box">
+        <div class="rc-overlay-spinner"></div>
+        <div class="rc-overlay-title">Submitting your complaint…</div>
+        <div class="rc-overlay-sub">Checking your input for appropriate language. Please wait.</div>
+    </div>
+</div>
+
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+/* ── Root ── */
+:root {
+    --blue-50:  #eff6ff;
+    --blue-100: #dbeafe;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --blue-700: #1d4ed8;
+    --slate-50:  #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+    --green-500: #22c55e;
+    --red-500:   #ef4444;
+    --amber-400: #fbbf24;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.04);
+
+    --font-head: 'Sora', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.rc-page {
+    font-family: var(--font-body);
+    background: var(--slate-50);
+    min-height: 100vh;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+/* ── Back ── */
+.rc-back-row { margin-bottom: 1.25rem; }
+.rc-back-btn {
+    font-family: var(--font-body);
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: background 0.15s, border-color 0.15s;
+    box-shadow: var(--shadow-sm);
+}
+.rc-back-btn:hover { background: var(--slate-100); border-color: var(--slate-400); color: var(--slate-900); }
+
+/* ── Layout ── */
+.rc-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .rc-layout { grid-template-columns: 1fr; }
+    .rc-sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
+@media (max-width: 560px) {
+    .rc-sidebar { grid-template-columns: 1fr; }
+}
+
+/* ── Page Header ── */
+.rc-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+.rc-header-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+}
+.rc-header-title {
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--slate-900);
+    margin: 0 0 0.2rem;
+    letter-spacing: -0.02em;
+}
+.rc-header-sub {
+    font-size: 0.85rem;
+    color: var(--slate-500);
+    margin: 0;
+}
+
+/* ── Step Progress ── */
+.rc-steps {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+    gap: 0;
+}
+.rc-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+}
+.rc-step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--slate-200);
+    background: #fff;
+    color: var(--slate-400);
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s ease;
+}
+.rc-step.active .rc-step-num {
+    background: var(--blue-600);
+    border-color: var(--blue-600);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+}
+.rc-step.done .rc-step-num {
+    background: var(--green-500);
+    border-color: var(--green-500);
+    color: #fff;
+}
+.rc-step-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--slate-400);
+    white-space: nowrap;
+}
+.rc-step.active .rc-step-label { color: var(--blue-600); }
+.rc-step.done  .rc-step-label { color: var(--green-500); }
+.rc-step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--slate-200);
+    margin: 0 0.5rem;
+    margin-bottom: 1.1rem;
+    transition: background 0.25s;
+}
+.rc-step-line.done { background: var(--green-500); }
+@media (max-width: 560px) {
+    .rc-step-label { display: none; }
+    .rc-steps { padding: 0.75rem 1rem; }
+}
+
+/* ── Form Cards ── */
+.rc-card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+.rc-card:focus-within {
+    box-shadow: var(--shadow-md);
+    border-color: var(--blue-100);
+}
+.rc-card--review { border-color: var(--blue-100); }
+.rc-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--slate-100);
+    background: var(--slate-50);
+}
+.rc-card-num {
+    font-family: var(--font-head);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--slate-200);
+    line-height: 1;
+    flex-shrink: 0;
+    letter-spacing: -0.03em;
+}
+.rc-card-title {
+    font-family: var(--font-head);
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--slate-800);
+    margin-bottom: 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.rc-card-sub {
+    font-size: 0.8rem;
+    color: var(--slate-500);
+}
+.rc-card-body {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+/* ── Form Fields ── */
+.rc-field-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.rc-label {
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--slate-700);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.rc-label-icon { color: var(--blue-500); font-size: 0.75rem; }
+.rc-required { color: var(--red-500); font-size: 0.75rem; }
+.rc-optional-tag {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--slate-400);
+    background: var(--slate-100);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    letter-spacing: 0;
+}
+.rc-input, .rc-select, .rc-textarea {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--slate-800);
+    background: #fff;
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.9rem;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+.rc-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.1rem;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    color: var(--slate-900) !important;
+    -webkit-text-fill-color: var(--slate-900) !important;
+    color-scheme: light !important;
+    background-color: #fff !important;
+}
+.rc-select option {
+    color: var(--slate-900) !important;
+    background-color: #fff !important;
+    color-scheme: light !important;
+}
+.rc-select option:hover,
+.rc-select option:checked {
+    color: var(--slate-900) !important;
+    background-color: #f8fafc !important;
+}
+.rc-select::-ms-expand {
+    color: var(--slate-900) !important;
+    filter: invert(0) !important;
+}
+.rc-textarea {
+    resize: vertical;
+    min-height: 150px;
+    line-height: 1.6;
+}
+.rc-input:focus, .rc-select:focus, .rc-textarea:focus {
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+}
+.rc-input::placeholder, .rc-textarea::placeholder { color: var(--slate-400); }
+.rc-hint {
+    font-size: 0.75rem;
+    color: var(--slate-400);
+    margin-top: 0.1rem;
+}
+
+/* ── Two-column row ── */
+.rc-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+@media (max-width: 480px) { .rc-row-2 { grid-template-columns: 1fr; } }
+
+/* ── Description footer ── */
+.rc-desc-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.4rem;
+}
+.rc-char-count { font-size: 0.75rem; color: var(--slate-400); }
+.rc-ai-inline-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--slate-400);
+}
+.rc-ai-inline-status.checking { color: var(--blue-500); }
+.rc-ai-inline-status.pass     { color: var(--green-500); }
+.rc-ai-inline-status.warning  { color: var(--amber-400); }
+.rc-ai-inline-status.critical { color: var(--red-500); }
+
+/* ── Rewrite CTA button ── */
+.rc-rewrite-btn {
+    font-family: var(--font-head);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+    border: none;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: filter 0.15s, transform 0.1s;
+    box-shadow: 0 2px 6px rgba(59,130,246,0.25);
+}
+.rc-rewrite-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.rc-rewrite-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ── Alerts ── */
+.rc-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+}
+.rc-alert--warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+.rc-alert i { margin-top: 0.1rem; flex-shrink: 0; }
+
+/* ── Suggestion panel ── */
+.rc-suggestion-panel {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-top: 0.85rem;
+}
+.rc-suggestion-header {
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #166534;
+    margin-bottom: 0.6rem;
+}
+.rc-suggestion-body {
+    font-size: 0.875rem;
+    color: #1e293b;
+    line-height: 1.65;
+    margin-bottom: 0.75rem;
+    white-space: pre-wrap;
+}
+.rc-use-suggestion-btn {
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #22c55e;
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.15s;
+}
+.rc-use-suggestion-btn:hover { background: #16a34a; }
+
+/* ── Status message ── */
+.rc-status-msg {
+    font-size: 0.8rem;
+    min-height: 1.2em;
+    transition: color 0.2s;
+}
+.rc-status-msg.success { color: var(--green-500); }
+.rc-status-msg.warning { color: var(--amber-400); }
+.rc-status-msg.error   { color: var(--red-500); }
+.rc-status-msg.info    { color: var(--blue-500); }
+
+/* ── AI Writing Assistant panel ── */
+.rc-ai-panel {
+    margin-top: 0.85rem;
+    padding: 1.1rem;
+    border: 1px solid var(--blue-100);
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #f8fbff, #f3f8ff);
+}
+.rc-ai-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+.rc-ai-panel-title {
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--blue-700);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.rc-ai-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.rc-ai-badge.pass     { background: #dcfce7; color: #166534; }
+.rc-ai-badge.warning  { background: #fef9c3; color: #854d0e; }
+.rc-ai-badge.critical { background: #fee2e2; color: #991b1b; }
+.rc-ai-summary {
+    font-size: 0.9rem;
+    color: var(--slate-700);
+    margin-bottom: 0.9rem;
+}
+
+/* ── Checklist ── */
+.rc-ai-checklist {
+    display: grid;
+    gap: 0.65rem;
+}
+.rc-ai-category {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--slate-200);
+    background: #fff;
+    overflow: hidden;
+}
+.rc-ai-category.pass     { border-left: 4px solid #22c55e; }
+.rc-ai-category.warning  { border-left: 4px solid #f59e0b; }
+.rc-ai-category.critical { border-left: 4px solid #ef4444; }
+.rc-ai-category-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.6rem 0.85rem;
+}
+.rc-ai-category-name {
+    font-family: var(--font-head);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--slate-700);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.rc-ai-category-status {
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+.rc-ai-category.pass     .rc-ai-category-status { color: #16a34a; }
+.rc-ai-category.warning  .rc-ai-category-status { color: #b45309; }
+.rc-ai-category.critical .rc-ai-category-status { color: #dc2626; }
+.rc-ai-issue-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.85rem 0.75rem;
+    display: grid;
+    gap: 0.65rem;
+}
+.rc-ai-issue-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-700);
+    margin-bottom: 0.15rem;
+}
+.rc-ai-issue-message {
+    font-size: 0.82rem;
+    color: var(--slate-500);
+    line-height: 1.5;
+    margin-bottom: 0.25rem;
+}
+.rc-ai-issue-suggestion {
+    font-size: 0.8rem;
+    color: var(--blue-700);
+    background: var(--blue-50);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    line-height: 1.45;
+}
+.rc-ai-issue-suggestion strong { font-weight: 700; }
+
+/* ── Rewrite CTA banner ── */
+.rc-ai-rewrite-cta {
+    margin-top: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: #fff7ed;
+    border: 1.5px solid #fed7aa;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.rc-ai-rewrite-msg {
+    font-size: 0.85rem;
+    color: #9a3412;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ── Upload zone ── */
+.rc-upload-zone {
+    position: relative;
+    border: 2px dashed var(--slate-200);
+    border-radius: var(--radius-md);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--slate-50);
+}
+.rc-upload-zone:hover, .rc-upload-zone.dragover {
+    border-color: var(--blue-500);
+    background: var(--blue-50);
+}
+.rc-upload-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.rc-upload-icon {
+    font-size: 2rem;
+    color: var(--slate-400);
+    margin-bottom: 0.6rem;
+}
+.rc-upload-zone:hover .rc-upload-icon { color: var(--blue-500); }
+.rc-upload-text {
+    font-size: 0.9rem;
+    color: var(--slate-600);
+    margin-bottom: 0.25rem;
+}
+.rc-upload-text strong { color: var(--blue-600); }
+.rc-upload-hint { font-size: 0.75rem; color: var(--slate-400); }
+.rc-upload-preview {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--blue-600);
+    font-weight: 600;
+}
+
+/* ── Info notice ── */
+.rc-info-notice {
+    background: var(--blue-50);
+    border: 1.5px solid var(--blue-100);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.rc-info-notice-icon {
+    font-size: 1.2rem;
+    color: var(--blue-500);
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+.rc-info-list {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+.rc-info-list li {
+    font-size: 0.85rem;
+    color: var(--slate-700);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.rc-info-list li i {
+    color: var(--blue-500);
+    font-size: 0.8rem;
+    width: 14px;
+    flex-shrink: 0;
+}
+
+/* ── Submit row ── */
+.rc-submit-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.rc-submit-btn {
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.8rem 2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+    letter-spacing: -0.01em;
+}
+.rc-submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+.rc-submit-btn:active { transform: translateY(0); }
+.rc-submit-btn:disabled { opacity: 0.65; transform: none; cursor: not-allowed; }
+.rc-cancel-btn {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--slate-500);
+    text-decoration: none;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s;
+}
+.rc-cancel-btn:hover { color: var(--slate-800); }
+
+/* ── SIDEBAR ── */
+.rc-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: sticky;
+    top: 80px;
+}
+.rc-guide-card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+.rc-guide-title {
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--slate-700);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--slate-100);
+    background: var(--slate-50);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.rc-guide-title i { color: var(--blue-500); }
+
+/* Categories */
+.rc-guide-cats { padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.65rem; }
+.rc-cat-item { display: flex; align-items: flex-start; gap: 0.65rem; }
+.rc-cat-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 0.3rem;
+}
+.rc-cat-name { font-size: 0.82rem; font-weight: 600; color: var(--slate-700); }
+.rc-cat-desc { font-size: 0.75rem; color: var(--slate-400); }
+
+/* Tips */
+.rc-guide-card--tips .rc-guide-title i { color: #f59e0b; }
+.rc-tips-list {
+    list-style: none;
+    margin: 0; padding: 0.75rem 1rem;
+    display: flex; flex-direction: column; gap: 0.55rem;
+}
+.rc-tips-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--slate-600);
+    line-height: 1.5;
+}
+.rc-tip-icon {
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.rc-tips-list li:nth-child(-n+4) .rc-tip-icon { background: #dcfce7; color: #16a34a; }
+.rc-tips-list li:nth-child(n+5)  .rc-tip-icon { background: #fee2e2; color: #dc2626; }
+
+/* Timeline */
+.rc-guide-card--status .rc-guide-title i { color: var(--blue-500); }
+.rc-timeline { padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0; }
+.rc-tl-item {
+    display: flex;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    position: relative;
+}
+.rc-tl-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: 0;
+    width: 2px;
+    background: var(--slate-200);
+}
+.rc-tl-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--slate-100);
+    border: 2px solid var(--slate-200);
+    color: var(--slate-400);
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+.rc-tl-dot--done {
+    background: var(--green-500);
+    border-color: var(--green-500);
+    color: #fff;
+}
+.rc-tl-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--slate-700);
+}
+.rc-tl-desc { font-size: 0.75rem; color: var(--slate-400); line-height: 1.45; }
+
+/* ── Processing overlay ── */
+.rc-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.7);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rc-overlay.d-none { display: none !important; }
+.rc-overlay-box {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    max-width: 380px;
+    width: 92%;
+    box-shadow: var(--shadow-lg);
+}
+.rc-overlay-spinner {
+    width: 44px; height: 44px;
+    border: 3px solid var(--blue-100);
+    border-top-color: var(--blue-600);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1.25rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.rc-overlay-title {
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--slate-800);
+    margin-bottom: 0.4rem;
+}
+.rc-overlay-sub { font-size: 0.85rem; color: var(--slate-500); }
+
+/* ── Animations ── */
+.rc-card {
+    animation: cardFadeIn 0.35s ease both;
+}
+.rc-card:nth-child(1) { animation-delay: 0.05s; }
+.rc-card:nth-child(2) { animation-delay: 0.10s; }
+.rc-card:nth-child(3) { animation-delay: 0.15s; }
+.rc-card:nth-child(4) { animation-delay: 0.20s; }
+@keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+
+<script>
+// ── Date cap ──
+document.getElementById('incident_date').max = new Date().toISOString().split('T')[0];
+
+// ── Character counter ──
+const descriptionField = document.getElementById('description');
+const charCount = document.getElementById('charCount');
+function updateCharCount() {
+    if (charCount) charCount.textContent = descriptionField.value.length;
+}
+descriptionField.addEventListener('input', updateCharCount);
+updateCharCount();
+
+// ── Step progress updater ──
+function updateSteps() {
+    const fields1 = ['category','incident_date','incident_time','location'];
+    const step1Done = fields1.every(id => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '';
+    });
+    const step2Done = descriptionField.value.trim().length >= 15;
+
+    const steps = document.querySelectorAll('.rc-step');
+    const lines  = document.querySelectorAll('.rc-step-line');
+
+    // Step 1
+    if (step1Done) { steps[0].classList.add('done'); steps[0].classList.remove('active'); }
+    else           { steps[0].classList.remove('done'); steps[0].classList.add('active'); }
+
+    // Step 2
+    if (step1Done && step2Done) { steps[1].classList.add('done'); steps[1].classList.remove('active'); }
+    else if (step1Done) { steps[1].classList.add('active'); steps[1].classList.remove('done'); }
+    else { steps[1].classList.remove('done','active'); }
+
+    // Lines
+    if (step1Done) lines[0].classList.add('done'); else lines[0].classList.remove('done');
+    if (step1Done && step2Done) lines[1].classList.add('done'); else lines[1].classList.remove('done');
+}
+
+['category','incident_date','incident_time','location'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', updateSteps);
+});
+descriptionField.addEventListener('input', updateSteps);
+updateSteps();
+
+// ── Upload zone ──
+const uploadZone  = document.getElementById('uploadZone');
+const uploadInput = document.getElementById('photo');
+const uploadPreview = document.getElementById('uploadPreview');
+
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) {
+        uploadInput.files = e.dataTransfer.files;
+        showUploadPreview(e.dataTransfer.files[0]);
+    }
+});
+uploadInput.addEventListener('change', () => {
+    if (uploadInput.files[0]) showUploadPreview(uploadInput.files[0]);
+});
+function showUploadPreview(file) {
+    const icon = file.type.startsWith('image/') ? 'fa-image' : 'fa-file-pdf';
+    uploadPreview.innerHTML = `<i class="fas ${icon} text-primary"></i> ${file.name} <span class="text-muted">(${(file.size/1024/1024).toFixed(2)} MB)</span>`;
+    uploadPreview.classList.remove('d-none');
+}
+
+// ── AI Writing Assistant & Validation System ──
+const rewriteBtn             = document.getElementById('rewriteDescriptionBtn');
+const rewriteLabel           = document.getElementById('rewriteBtnLabel');
+const rewriteStatus          = document.getElementById('rewriteStatus');
+const useSuggestedRewriteBtn = document.getElementById('useSuggestedRewriteBtn');
+const suggestedRewriteText   = document.getElementById('suggestedRewriteText');
+const suggestedRewritePanel  = document.getElementById('suggestedRewritePanel');
+const moderationNoticeAlert  = document.getElementById('moderationNoticeAlert');
+const complaintForm          = document.getElementById('complaintForm');
+const processingOverlay      = document.getElementById('complaint-processing-overlay');
+
+const aiInlineStatus   = document.getElementById('aiInlineStatus');
+const aiAssistantPanel = document.getElementById('aiAssistantPanel');
+const aiPanelBadge     = document.getElementById('aiPanelBadge');
+const aiSummaryText    = document.getElementById('aiSummaryText');
+const aiChecklist      = document.getElementById('aiChecklist');
+const aiRewriteCta     = document.getElementById('aiRewriteCta');
+
+const CATEGORY_META = {
+    grammar:         { icon: 'fa-spell-check',    label: 'Grammar & Writing' },
+    professionalism: { icon: 'fa-comments',       label: 'Professional Language' },
+    clarity:         { icon: 'fa-magnifying-glass', label: 'Clarity' },
+    fairness:        { icon: 'fa-scale-balanced', label: 'Fairness & Objectivity' },
+};
+const CATEGORY_ORDER = ['grammar', 'professionalism', 'clarity', 'fairness'];
+
+let latestAnalysis = null;
+let skipBlur = false;
+let debounceTimer = null;
+
+function setStatus(msg, type) {
+    rewriteStatus.textContent = msg;
+    rewriteStatus.className = 'rc-status-msg ' + (type || '');
+}
+
+function setInlineStatus(msg, type) {
+    if (!aiInlineStatus) return;
+    aiInlineStatus.innerHTML = msg;
+    aiInlineStatus.className = 'rc-ai-inline-status ' + (type || '');
+}
+
+function overallStatus(analysis) {
+    const hasCritical = (analysis.issues || []).some(i => i.severity === 'critical');
+    if (hasCritical) return 'critical';
+    if ((analysis.issues || []).length) return 'warning';
+    return 'pass';
+}
+
+function badgeMarkup(status) {
+    if (status === 'critical') return '<i class="fas fa-circle-exclamation"></i> Needs Revision';
+    if (status === 'warning')  return '<i class="fas fa-triangle-exclamation"></i> Minor Suggestions';
+    return '<i class="fas fa-circle-check"></i> Looks Good';
+}
+
+function categoryStatusMarkup(status) {
+    if (status === 'critical') return '<i class="fas fa-xmark"></i> Needs fixing';
+    if (status === 'warning')  return '<i class="fas fa-circle-exclamation"></i> Suggestions';
+    return '<i class="fas fa-check"></i> Passed';
+}
+
+function renderAIPanel(analysis) {
+    if (!aiAssistantPanel || !analysis) return;
+    latestAnalysis = analysis;
+
+    aiAssistantPanel.classList.remove('d-none');
+
+    const status = overallStatus(analysis);
+    aiPanelBadge.className = 'rc-ai-badge ' + status;
+    aiPanelBadge.innerHTML = badgeMarkup(status);
+    aiSummaryText.textContent = analysis.summary || 'Please review the checklist below.';
+    setInlineStatus(status === 'pass' ? '<i class="fas fa-circle-check"></i> Ready to submit' : (status === 'critical' ? '<i class="fas fa-circle-exclamation"></i> Revision needed' : '<i class="fas fa-triangle-exclamation"></i> Minor suggestions'), status);
+
+    const categories = analysis.categories || {};
+    aiChecklist.innerHTML = CATEGORY_ORDER.map(key => {
+        const cat = categories[key] || { label: (CATEGORY_META[key] || {}).label || key, status: 'pass', issues: [] };
+        const meta = CATEGORY_META[key] || { icon: 'fa-circle-check', label: key };
+        const issuesMarkup = (cat.issues || []).length
+            ? (cat.issues || []).map(issue => `
+                <li>
+                    <div class="rc-ai-issue-title">${issue.title}</div>
+                    <div class="rc-ai-issue-message">${issue.message}</div>
+                    <div class="rc-ai-issue-suggestion"><strong>Suggestion:</strong> ${issue.suggestion}</div>
+                </li>
+            `).join('')
+            : `<li><div class="rc-ai-issue-message">No issues found. This section looks good.</div></li>`;
+
+        return `
+            <div class="rc-ai-category ${cat.status}">
+                <div class="rc-ai-category-head">
+                    <span class="rc-ai-category-name"><i class="fas ${meta.icon}"></i> ${cat.label || meta.label}</span>
+                    <span class="rc-ai-category-status">${categoryStatusMarkup(cat.status)}</span>
+                </div>
+                <ul class="rc-ai-issue-list">${issuesMarkup}</ul>
+            </div>
+        `;
+    }).join('');
+
+    if (status === 'critical') {
+        aiRewriteCta.classList.remove('d-none');
+    } else {
+        aiRewriteCta.classList.add('d-none');
+    }
+}
+
+function blurTargetIsUseSuggestedButton(ev) {
+    if (!useSuggestedRewriteBtn) return false;
+    const rt = ev.relatedTarget;
+    return rt && typeof rt.closest === 'function' && Boolean(rt.closest('#useSuggestedRewriteBtn'));
+}
+
+async function runAnalysis(text) {
+    const response = await fetch('{{ url_for("student_rewrite_description") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message || 'Analysis failed');
+    return result;
+}
+
+// Load initial server-rendered state (e.g. after a failed POST redisplays the form)
+document.addEventListener('DOMContentLoaded', () => {
+    const analysisEl = document.getElementById('initialAnalysisData');
+    if (analysisEl) {
+        try {
+            const analysis = JSON.parse(analysisEl.textContent);
+            renderAIPanel(analysis);
+        } catch { /* ignore malformed initial data */ }
+    }
+    const suggestionEl = document.getElementById('initialRewriteSuggestion');
+    if (suggestionEl) {
+        try {
+            const suggestion = JSON.parse(suggestionEl.textContent);
+            if (suggestion) {
+                suggestedRewriteText.textContent = suggestion;
+                suggestedRewritePanel.classList.remove('d-none');
+            }
+        } catch { /* ignore malformed initial data */ }
+    }
+});
+
+// Submit — block submission until the AI validation passes
+complaintForm.addEventListener('submit', async (e) => {
+    if (!complaintForm.checkValidity()) return;
+    const text = descriptionField.value.trim();
+    if (!text) {
+        e.preventDefault();
+        setStatus('Please enter a complaint description before submitting.', 'error');
+        return;
+    }
+
+    setInlineStatus('<i class="fas fa-circle-notch fa-spin"></i> Checking…', 'checking');
+    try {
+        const result = await runAnalysis(text);
+        const analysis = result.analysis || {};
+        renderAIPanel(analysis);
+        if (!analysis.is_valid) {
+            e.preventDefault();
+            setStatus('Please fix the critical issues in the checklist above before submitting.', 'warning');
+            aiAssistantPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+        }
+    } catch (err) {
+        e.preventDefault();
+        setStatus('Unable to validate your complaint right now. Please try again.', 'error');
+        return;
+    }
+
+    processingOverlay.classList.remove('d-none');
+    complaintForm.querySelectorAll('button[type="submit"]').forEach(btn => btn.disabled = true);
+});
+
+// Use AI-rewritten suggestion
+if (useSuggestedRewriteBtn && suggestedRewriteText) {
+    useSuggestedRewriteBtn.addEventListener('mousedown', () => { skipBlur = true; });
+    useSuggestedRewriteBtn.addEventListener('click', async () => {
+        const s = suggestedRewriteText.textContent.trim();
+        if (!s) { setStatus('No suggested rewrite available.', 'error'); return; }
+        descriptionField.value = s;
+        updateCharCount(); updateSteps();
+        if (moderationNoticeAlert)  moderationNoticeAlert.classList.add('d-none');
+        suggestedRewritePanel.classList.add('d-none');
+        setStatus('AI-rewritten version applied. Re-checking…', 'success');
+        try {
+            const result = await runAnalysis(s);
+            renderAIPanel(result.analysis || {});
+            setStatus('AI-rewritten version applied. Review and submit when ready.', 'success');
+        } catch { /* silent */ }
+    });
+}
+
+// Rewrite to Formal Form button
+rewriteBtn.addEventListener('click', async () => {
+    const text = descriptionField.value.trim();
+    if (!text) { setStatus('Please enter a description first.', 'error'); return; }
+    rewriteBtn.disabled = true;
+    rewriteLabel.textContent = 'Rewriting…';
+    setStatus('Rewriting into formal form…', 'info');
+    try {
+        const result = await runAnalysis(text);
+        const analysis = result.analysis || {};
+        const rewrittenComplaint = (analysis.rewritten_complaint || analysis.rewritten_text || result.rewritten_text || '').trim();
+        renderAIPanel(analysis);
+        if (rewrittenComplaint) {
+            suggestedRewriteText.textContent = rewrittenComplaint;
+            suggestedRewritePanel.classList.remove('d-none');
+            setStatus('A formal rewrite is ready below — click "Use This Version" to apply it.', 'success');
+        } else {
+            setStatus('Unable to generate a rewrite right now. Please try again.', 'error');
+        }
+    } catch (err) {
+        setStatus('Unable to rewrite right now. Please try again.', 'error');
+    } finally {
+        rewriteBtn.disabled = false;
+        rewriteLabel.textContent = 'Rewrite to Formal Form';
+    }
+});
+
+// Automatically analyze the complaint as the student finishes typing (debounced) and on blur
+function scheduleAutoAnalysis() {
+    clearTimeout(debounceTimer);
+    const text = descriptionField.value.trim();
+    if (text.length < 15) {
+        setInlineStatus('', '');
+        return;
+    }
+    setInlineStatus('<i class="fas fa-circle-notch fa-spin"></i> Checking…', 'checking');
+    debounceTimer = setTimeout(async () => {
+        try {
+            const result = await runAnalysis(text);
+            renderAIPanel(result.analysis || {});
+        } catch { /* silent */ }
+    }, 1200);
+}
+
+descriptionField.addEventListener('input', scheduleAutoAnalysis);
+
+descriptionField.addEventListener('blur', async (ev) => {
+    if (skipBlur || blurTargetIsUseSuggestedButton(ev)) { skipBlur = false; return; }
+    clearTimeout(debounceTimer);
+    const text = descriptionField.value.trim();
+    if (text.length < 15) return;
+    setInlineStatus('<i class="fas fa-circle-notch fa-spin"></i> Checking…', 'checking');
+    try {
+        const result = await runAnalysis(text);
+        renderAIPanel(result.analysis || {});
+    } catch {
+        setInlineStatus('', '');
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,613 @@
+{% extends "base.html" %}
+
+{% block title %}Student Feedback - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 ccms-page">
+    <div class="page-title">STUDENT FEEDBACK</div>
+    <div class="page-subtitle">Showing: All feedback · {{ feedbacks|length if feedbacks else 0 }} reviews</div>
+
+    <!-- Statistics Cards -->
+    {% set ns = namespace(count=0) %}
+    {% for rd in rating_distribution %}
+        {% if rd.rating == 5 %}{% set ns.count = rd.count %}{% endif %}
+    {% endfor %}
+
+    <div class="row mb-4 g-3">
+        <div class="col-6 col-lg-3">
+            <div class="feedback-stat-card">
+                <div class="stat-icon-wrap stat-icon-blue">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stat-val">{{ total_feedback }}</div>
+                <div class="stat-lbl">Total Feedback</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="feedback-stat-card">
+                <div class="stat-icon-wrap stat-icon-amber">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-val">{{ avg_rating|round(1) if avg_rating is not none else '0.0' }}<span class="stat-val-unit">/5</span></div>
+                <div class="stat-lbl">Average Rating</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="feedback-stat-card">
+                <div class="stat-icon-wrap stat-icon-teal">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-val">{{ ((avg_rating/5*100)|round|int) if avg_rating else 0 }}<span class="stat-val-unit">%</span></div>
+                <div class="stat-lbl">Feedback Rate</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="feedback-stat-card">
+                <div class="stat-icon-wrap stat-icon-purple">
+                    <i class="fas fa-award"></i>
+                </div>
+                <div class="stat-val">{{ ns.count }}</div>
+                <div class="stat-lbl">5-Star Ratings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Distribution -->
+    <div class="dist-card mb-4">
+        <div class="dist-header">
+            <i class="fas fa-chart-bar"></i>
+            <span>Rating Distribution</span>
+        </div>
+        <div class="dist-body">
+            {% set bar_colors = {5: 'amber', 4: 'teal', 3: 'blue', 2: 'coral', 1: 'red'} %}
+            {% for rating in rating_distribution|sort(attribute='rating', reverse=true) %}
+            {% set pct = (rating.count / total_feedback * 100)|round(1) if total_feedback > 0 else 0 %}
+            <div class="dist-row">
+                <div class="star-label">
+                    {% for i in range(1, 6) %}
+                        <i class="fas fa-star{% if i > rating.rating %} star-empty{% endif %}"></i>
+                    {% endfor %}
+                    <span>{{ rating.rating }} stars</span>
+                </div>
+                <div class="bar-wrap">
+                    <div class="bar-fill bar-{{ bar_colors[rating.rating] }}"
+                         data-width="{{ pct }}"
+                         style="width: 0%"></div>
+                </div>
+                <div class="dist-count">{{ rating.count }}</div>
+                <div class="dist-pct">{{ pct }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="card feedback-list-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-list" style="color: #185FA5;"></i>
+                <span class="card-header-title">All Student Feedback</span>
+            </div>
+            <span class="entries-badge">{{ feedbacks|length }} entries</span>
+        </div>
+        <div class="card-body p-0">
+            {% if feedbacks %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Complaint</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for feedback in feedbacks %}
+                        <tr class="clickable-row {% if feedback.is_new_source %}new-source-row{% endif %}"
+                            data-url="{{ url_for('admin_complaint_details', complaint_id=feedback.complaint_id) }}">
+                            <td><strong>#{{ feedback.id }}</strong></td>
+                            <td>
+                                {{ feedback.student_name }}<br>
+                                <small class="text-muted">{{ feedback.student_id }}</small>
+                            </td>
+                            <td>
+                                <strong>Complaint #{{ feedback.complaint_id }}</strong><br>
+                                <small class="text-muted">{{ feedback.category_name }}</small><br>
+                                <small class="text-truncate d-inline-block" style="max-width:150px;">
+                                    {{ feedback.complaint_description|truncate(50) }}
+                                </small>
+                            </td>
+                            <td>
+                                <div class="inline-stars mb-1">
+                                    {% for i in range(1, 6) %}
+                                        <i class="fas fa-star{% if i > feedback.rating %} star-empty{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                                <span class="rating-badge rating-{% if feedback.rating >= 4 %}high{% elif feedback.rating >= 3 %}mid{% else %}low{% endif %}">
+                                    {{ feedback.rating }}/5
+                                </span>
+                            </td>
+                            <td>
+                                {% if feedback.comment %}
+                                <div class="feedback-comment">{{ feedback.comment }}</div>
+                                {% else %}
+                                <span class="text-muted fst-italic" style="font-size:13px;">No comment</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ feedback.feedback_date.strftime('%Y-%m-%d') }}<br>
+                                <small class="text-muted">{{ feedback.feedback_date.strftime('%H:%M') }}</small>
+                            </td>
+                            <td class="action-cell">
+                                <div class="btn-group btn-group-sm" onclick="event.stopPropagation()">
+                                    {% if feedback.is_new_source %}
+                                    <span class="badge bg-danger me-1 align-self-center">New</span>
+                                    {% endif %}
+                                    <a href="{{ url_for('admin_complaint_details', complaint_id=feedback.complaint_id) }}"
+                                       class="btn btn-outline-primary" title="View Complaint">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-outline-info view-feedback-btn"
+                                            data-feedback-id="{{ feedback.id }}"
+                                            data-student-name="{{ feedback.student_name }}"
+                                            data-student-id="{{ feedback.student_id }}"
+                                            data-complaint-id="{{ feedback.complaint_id }}"
+                                            data-category="{{ feedback.category_name }}"
+                                            data-rating="{{ feedback.rating }}"
+                                            data-comment="{{ feedback.comment }}"
+                                            data-date="{{ feedback.feedback_date.strftime('%Y-%m-%d %H:%M') }}"
+                                            title="View Details">
+                                        <i class="fas fa-info-circle"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-star display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">No Feedback Yet</h4>
+                <p class="text-muted">Students haven't submitted any feedback yet.</p>
+                <a href="{{ url_for('manage_complaints') }}" class="btn btn-primary">
+                    <i class="fas fa-tasks me-2"></i>View Complaints
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Feedback Analysis -->
+    <div class="card analysis-card mt-4">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="fas fa-chart-pie" style="color: #185FA5;"></i>
+            <span class="card-header-title">Feedback Analysis</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="analysis-section">
+                        <div class="analysis-label positive">
+                            <i class="fas fa-thumbs-up"></i> Top Positive Comments
+                        </div>
+                        {% set ns2 = namespace(positive_feedbacks=[]) %}
+                        {% for feedback in feedbacks if feedback.rating >= 4 and feedback.comment %}
+                            {% if ns2.positive_feedbacks|length < 3 %}
+                                {% set ns2.positive_feedbacks = ns2.positive_feedbacks + [feedback] %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if ns2.positive_feedbacks %}
+                            {% for feedback in ns2.positive_feedbacks %}
+                            <div class="analysis-item">
+                                <div class="analysis-stars">
+                                    {% for i in range(1, feedback.rating + 1) %}
+                                        <i class="fas fa-star"></i>
+                                    {% endfor %}
+                                </div>
+                                <p class="analysis-quote">"{{ feedback.comment|truncate(80) }}"</p>
+                                <small class="analysis-author">— {{ feedback.student_name }}</small>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small mt-2">No positive comments yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="analysis-section">
+                        <div class="analysis-label negative">
+                            <i class="fas fa-exclamation-circle"></i> Areas for Improvement
+                        </div>
+                        {% set ns3 = namespace(negative_feedbacks=[]) %}
+                        {% for feedback in feedbacks if feedback.rating <= 3 and feedback.comment %}
+                            {% if ns3.negative_feedbacks|length < 3 %}
+                                {% set ns3.negative_feedbacks = ns3.negative_feedbacks + [feedback] %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if ns3.negative_feedbacks %}
+                            {% for feedback in ns3.negative_feedbacks %}
+                            <div class="analysis-item">
+                                <div class="analysis-stars">
+                                    {% for i in range(1, feedback.rating + 1) %}
+                                        <i class="fas fa-star"></i>
+                                    {% endfor %}
+                                </div>
+                                <p class="analysis-quote">"{{ feedback.comment|truncate(80) }}"</p>
+                                <small class="analysis-author">— {{ feedback.student_name }}</small>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small mt-2">No improvement comments yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Detail Modal -->
+<div class="modal fade" id="feedbackDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-star me-2" style="color:#EF9F27;"></i>Feedback Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="modal-section-label">Student</p>
+                        <p class="mb-1 fw-500" id="modal-student-name"></p>
+                        <p class="mb-0 text-muted small" id="modal-student-id"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="modal-section-label">Rating</p>
+                        <div class="inline-stars mb-1" id="modal-rating"></div>
+                        <p class="mb-0 small text-muted" id="modal-rating-text"></p>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="mb-3">
+                    <p class="modal-section-label">Comment</p>
+                    <div class="modal-comment-box">
+                        <p id="modal-comment" class="mb-0"></p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="modal-section-label">Complaint</p>
+                        <p class="mb-1" id="modal-complaint-id"></p>
+                        <small class="text-muted" id="modal-complaint-category"></small>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="modal-section-label">Submitted</p>
+                        <p class="mb-1 small" id="modal-date"></p>
+                        <p class="mb-0 small text-muted" id="modal-feedback-id"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="#" class="btn btn-primary" id="modal-view-complaint-btn">
+                    <i class="fas fa-external-link-alt me-1"></i>View Complaint
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ── Stat Cards ─────────────────────────────────────── */
+.feedback-stat-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.07);
+    border-radius: 1rem;
+    padding: 1.35rem 1rem;
+    text-align: center;
+    height: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.feedback-stat-card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    transform: translateY(-2px);
+}
+.stat-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.85rem;
+    font-size: 18px;
+}
+.stat-icon-blue   { background: #E6F1FB; color: #185FA5; }
+.stat-icon-amber  { background: #FAEEDA; color: #854F0B; }
+.stat-icon-teal   { background: #E1F5EE; color: #0F6E56; }
+.stat-icon-purple { background: #EEEDFE; color: #534AB7; }
+.stat-val {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.1;
+}
+.stat-val-unit {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #9ca3af;
+}
+.stat-lbl {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 4px;
+    letter-spacing: 0.01em;
+}
+
+/* ── Rating Distribution ────────────────────────────── */
+.dist-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.07);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+.dist-header {
+    padding: 0.9rem 1.35rem;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #111827;
+}
+.dist-header i { color: #185FA5; }
+.dist-body { padding: 1.25rem 1.5rem; }
+.dist-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.dist-row:last-child { margin-bottom: 0; }
+.star-label {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 108px;
+    font-size: 13px;
+    color: #6b7280;
+}
+.star-label .fa-star  { color: #EF9F27; font-size: 12px; }
+.star-label .star-empty { color: #d1d5db !important; }
+.star-label span { margin-left: 5px; }
+.bar-wrap {
+    flex: 1;
+    height: 10px;
+    background: #f3f4f6;
+    border-radius: 99px;
+    overflow: hidden;
+}
+.bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.7s cubic-bezier(.4,0,.2,1);
+}
+.bar-amber { background: #EF9F27; }
+.bar-teal  { background: #1D9E75; }
+.bar-blue  { background: #378ADD; }
+.bar-coral { background: #D85A30; }
+.bar-red   { background: #E24B4A; }
+.dist-count {
+    min-width: 32px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+}
+.dist-pct {
+    min-width: 42px;
+    text-align: right;
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* ── Cards (List + Analysis) ────────────────────────── */
+.card {
+    border: 1px solid rgba(0,0,0,.07);
+    border-radius: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.04);
+}
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid rgba(0,0,0,.07);
+    padding: 0.9rem 1.35rem;
+    border-radius: 1rem 1rem 0 0 !important;
+}
+.card-header-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #111827;
+}
+.entries-badge {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+}
+
+/* ── Table ──────────────────────────────────────────── */
+.table th {
+    background: #f9fafb;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.75rem 1rem;
+}
+.table td {
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-color: #f3f4f6;
+}
+.clickable-row { cursor: pointer; transition: background 0.15s; }
+.clickable-row:hover { background: #f0f7ff !important; }
+.new-source-row { background: #fff7ed !important; border-left: 3px solid #f97316; }
+
+.inline-stars .fa-star { color: #EF9F27; font-size: 12px; }
+.inline-stars .star-empty { color: #d1d5db !important; }
+
+.rating-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+}
+.rating-high  { background: #DCFCE7; color: #166534; }
+.rating-mid   { background: #FEF9C3; color: #854D0E; }
+.rating-low   { background: #FEE2E2; color: #991B1B; }
+
+.feedback-comment {
+    font-size: 0.875rem;
+    max-width: 200px;
+    max-height: 80px;
+    overflow-y: auto;
+    line-height: 1.5;
+    color: #374151;
+}
+
+.action-cell { position: relative; }
+.action-cell .btn-group { position: relative; z-index: 10; }
+.btn-outline-primary:hover, .btn-outline-info:hover {
+    transform: translateY(-1px);
+    transition: all 0.15s ease;
+}
+
+/* ── Analysis Section ───────────────────────────────── */
+.analysis-section { padding: 0.5rem 0; }
+.analysis-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.analysis-label.positive { color: #166534; }
+.analysis-label.negative { color: #991B1B; }
+.analysis-item {
+    padding: 0.75rem;
+    background: #f9fafb;
+    border-radius: 0.6rem;
+    margin-bottom: 0.6rem;
+    border-left: 3px solid #e5e7eb;
+}
+.analysis-item .analysis-stars .fa-star { color: #EF9F27; font-size: 11px; }
+.analysis-quote {
+    font-size: 0.88rem;
+    color: #374151;
+    margin: 4px 0 2px;
+    font-style: italic;
+}
+.analysis-author { color: #9ca3af; font-size: 12px; }
+
+/* ── Modal ──────────────────────────────────────────── */
+.modal-content { border-radius: 1rem; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+.modal-header  { border-bottom: 1px solid #f3f4f6; padding: 1.1rem 1.35rem; }
+.modal-footer  { border-top: 1px solid #f3f4f6; }
+.modal-section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    margin-bottom: 4px;
+}
+.modal-comment-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.6rem;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: #374151;
+    line-height: 1.6;
+}
+.modal .inline-stars .fa-star { font-size: 16px; color: #EF9F27; }
+.modal .inline-stars .star-empty { color: #d1d5db !important; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* Animate distribution bars */
+    requestAnimationFrame(() => {
+        document.querySelectorAll('.bar-fill[data-width]').forEach(bar => {
+            setTimeout(() => {
+                bar.style.width = bar.getAttribute('data-width') + '%';
+            }, 100);
+        });
+    });
+
+    /* Clickable rows */
+    document.querySelectorAll('.clickable-row').forEach(row => {
+        row.addEventListener('click', function (e) {
+            if (!e.target.closest('.action-cell')) {
+                const url = this.getAttribute('data-url');
+                if (url) window.location.href = url;
+            }
+        });
+    });
+
+    /* Feedback detail modal */
+    let modal;
+    try { modal = new bootstrap.Modal(document.getElementById('feedbackDetailModal')); }
+    catch (e) { console.error('Modal init error:', e); }
+
+    document.querySelectorAll('.view-feedback-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const rating = parseInt(this.getAttribute('data-rating'));
+
+            document.getElementById('modal-student-name').textContent = this.getAttribute('data-student-name');
+            document.getElementById('modal-student-id').textContent   = 'Student ID: ' + this.getAttribute('data-student-id');
+            document.getElementById('modal-rating-text').textContent  = rating + ' out of 5 stars';
+            document.getElementById('modal-comment').textContent      = this.getAttribute('data-comment') || 'No comment provided';
+            document.getElementById('modal-date').textContent         = this.getAttribute('data-date');
+            document.getElementById('modal-feedback-id').textContent  = 'Feedback #' + this.getAttribute('data-feedback-id');
+            document.getElementById('modal-complaint-id').textContent = 'Complaint #' + this.getAttribute('data-complaint-id');
+            document.getElementById('modal-complaint-category').textContent = this.getAttribute('data-category') || '';
+            document.getElementById('modal-view-complaint-btn').href  = '/admin/complaint-details/' + this.getAttribute('data-complaint-id');
+
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= rating
+                    ? '<i class="fas fa-star"></i>'
+                    : '<i class="fas fa-star star-empty"></i>';
+            }
+            document.getElementById('modal-rating').innerHTML = '<div class="inline-stars">' + stars + '</div>';
+
+            if (modal) modal.show();
+        });
+    });
+
+    /* Auto-refresh every 60 s */
+    setTimeout(() => window.location.reload(), 60000);
+});
+</script>
+{% endblock %}

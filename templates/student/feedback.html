@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="student-ui-page ccms-page">
+    <div class="student-feedback-content">
+
+            <div class="student-panel text-center">
+
+                <div class="card-body d-flex flex-column align-items-center">
+
+                    {% if feedback_allowed %}
+                    <p class="lead">
+                        Help us improve our services by providing feedback on your resolved complaints.
+                    </p>
+
+                    <!-- FORM -->
+                    <form method="POST" class="w-100" style="max-width: 900px; text-align: left;">
+                    <div class="page-title">PROVIDE FEEDBACK</div>
+                        <!-- Select Complaint -->
+                        <div class="mb-3">
+                            <label for="complaint_id" class="form-label fw-bold">Select Complaint</label>
+                            <select class="form-select" id="complaint_id" name="complaint_id" required>
+                                <option value="" selected disabled>Choose a resolved complaint...</option>
+                                {% for complaint in solved_complaints %}
+                                <option value="{{ complaint.id }}">
+                                    #{{ complaint.id }} - {{ complaint.category }} ({{ complaint.created_at.strftime('%Y-%m-%d') }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Only resolved complaints are available for feedback.</div>
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="mb-3 text-center">
+                            <label class="form-label fw-bold d-block">How would you rate the resolution?</label>
+                            <div class="rating-stars">
+                                {% for i in range(5, 0, -1) %}
+                                <div class="star-option">
+                                    <input type="radio" name="rating" value="{{ i }}" required id="rating-{{ i }}">
+                                    <label for="rating-{{ i }}" class="stars">
+                                        {% for star in range(i) %}
+                                        <i class="fas fa-star"></i>
+                                        {% endfor %}
+                                        {% for star in range(5-i) %}
+                                        <i class="far fa-star"></i>
+                                        {% endfor %}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="mb-3">
+                            <label for="comment" class="form-label fw-bold">Additional Comments</label>
+                            <textarea class="form-control" id="comment" name="comment" rows="4"
+                                placeholder="Please share your experience, suggestions, or comments..."></textarea>
+                            <div class="form-text">Your feedback helps us improve our service.</div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check-circle me-2"></i>Submit
+                            </button>
+                            <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                    {% else %}
+                    <!-- EMPTY STATE -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-star display-1 text-muted mb-3"></i>
+                        <h4 class="text-muted">No Complaints Available</h4>
+                        <p class="text-muted">
+                            You don’t have any resolved complaints yet.
+                        </p>
+                        <a href="{{ url_for('previous_reports') }}" class="btn btn-primary mt-3">
+                            View My Complaints
+                        </a>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- STATS -->
+            {% if solved_total > 0 or feedback_history %}
+            <div class="student-panel mt-4 text-center">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Your Feedback History</h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="feedback-summary-container bg-white border rounded-0 shadow-sm p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="fw-semibold">Feedback Summary</div>
+                            <small class="text-muted">Overview</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="feedback-summary-item p-3 bg-light text-dark">
+                                <div class="summary-label">Resolved</div>
+                                <div class="summary-value fw-bold">{{ solved_total }}</div>
+                            </div>
+                            <div class="feedback-summary-item p-3 bg-light text-dark">
+                                <div class="summary-label">Feedback Given</div>
+                                <div class="summary-value fw-bold">{{ feedback_given_count }}</div>
+                            </div>
+                            <div class="feedback-summary-item p-3 bg-light text-dark">
+                                <div class="summary-label">Rate</div>
+                                <div class="summary-value fw-bold">{{ feedback_rate }}%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress mt-3">
+                        <div class="progress-bar bg-success"
+                            style="width: {{ feedback_rate }}%">
+                        </div>
+                    </div>
+
+                    {% if feedback_history %}
+                    <div class="table-responsive mt-4">
+                        <table class="table table-sm table-striped text-start">
+                            <thead>
+                                <tr>
+                                    <th>Complaint</th>
+                                    <th>Category</th>
+                                    <th>Rating</th>
+                                    <th>Comment</th>
+                                    <th>Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in feedback_history %}
+                                <tr class="history-row" data-url="{{ url_for('complaint_details', complaint_id=row.complaint_id) }}">
+                                    <td>#{{ row.complaint_id }}</td>
+                                    <td>{{ row.category }}</td>
+                                    <td>{{ row.rating }}/5</td>
+                                    <td>{{ row.comment or '-' }}</td>
+                                    <td>{{ row.created_at.strftime('%Y-%m-%d %H:%M') if row.created_at else '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+</div>
+
+<!-- STYLE -->
+<style>
+.student-feedback-content {
+    width: 100%;
+    padding: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.student-panel {
+    margin-bottom: 3rem;
+}
+
+.student-panel .card-body {
+    padding: 3rem;
+}
+
+.rating-stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.rating-stars .star-option {
+    cursor: pointer;
+    padding: 8px;
+    transition: transform 0.2s;
+    border: 2px solid transparent;
+    border-radius: 8px;
+}
+
+.rating-stars .star-option:hover {
+    transform: scale(1.1);
+}
+
+.rating-stars .star-option.selected {
+    border-color: #ffc107;
+    background: rgba(255, 193, 7, 0.1);
+}
+
+.rating-stars .star-option input[type="radio"] {
+    display: none;
+}
+
+.rating-stars .stars {
+    font-size: 1.8rem;
+    color: #ffc107;
+}
+
+.student-feedback-content .stat-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+    width: 100%;
+}
+
+.student-feedback-content .stat-card-modern {
+    width: auto;
+    min-height: 6rem;
+    padding: 0.85rem 1rem;
+}
+
+.feedback-summary-container {
+    width: 100%;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.feedback-summary-item {
+    min-width: 8.5rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 0;
+    flex: 1 1 10rem;
+}
+
+.feedback-summary-item .summary-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.feedback-summary-item .summary-value {
+    font-size: 1.25rem;
+}
+
+.form-control, .form-select {
+    font-size: 1.2rem;
+}
+
+.btn {
+    padding: 1rem 2.5rem;
+    font-size: 1.2rem;
+}
+
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+    padding-right: 2.25rem;
+}
+
+.history-row {
+    cursor: pointer;
+}
+
+.history-row:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+}
+</style>
+
+<!-- JavaScript for star rating -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const starOptions = document.querySelectorAll('.star-option');
+    
+    starOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove selected class from all options
+            starOptions.forEach(opt => opt.classList.remove('selected'));
+            // Add selected class to clicked option
+            this.classList.add('selected');
+        });
+        
+        // Add hover effect
+        option.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1)';
+        });
+        
+        option.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+
+    const historyRows = document.querySelectorAll('.history-row');
+    historyRows.forEach((row) => {
+        row.addEventListener('click', function() {
+            const targetUrl = row.getAttribute('data-url');
+            if (targetUrl) {
+                window.location.href = targetUrl;
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

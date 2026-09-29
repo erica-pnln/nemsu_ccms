@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Complaints - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 ccms-page">
+    <!-- Statistics -->
+    <div class="page-title">MANAGE COMPLAINTS</div>
+
+
+
+    <!-- Filters -->
+    <div class="card mb-4">
+
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="col-md-4">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if request.args.get('category') == category.id|string %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Status</option>
+                        <option value="Pending" {% if request.args.get('status') == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="In Progress" {% if request.args.get('status') == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Solved" {% if request.args.get('status') == 'Solved' %}selected{% endif %}>Solved</option>
+                        <option value="Rejected" {% if request.args.get('status') == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search me-2"></i>Apply Filters
+                    </button>
+                    <a href="{{ url_for('manage_complaints') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-refresh me-2"></i>Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="card">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>Complaints List
+                <span class="badge bg-light text-primary ms-2">{{ complaints|length }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if complaints %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Date Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr class="clickable-row {% if complaint.is_new_source %}new-source-row{% endif %}" data-url="{{ url_for('admin_complaint_details', complaint_id=complaint.id) }}">
+                            <td><strong>#{{ complaint.id }}</strong></td>
+                            <td>
+                                <div>{{ complaint.full_name }}</div>
+                                <small class="text-muted">{{ complaint.student_id }}</small>
+                            </td>
+                            <td>{{ complaint.category_name }}</td>
+                            <td>{{ complaint.location }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if complaint.status == 'Pending' %}bg-warning
+                                    {% elif complaint.status == 'In Progress' %}bg-info
+                                    {% elif complaint.status == 'Rejected' %}badge-rejected
+                                    {% else %}bg-success{% endif %}">
+                                    {{ complaint.status }}
+                                </span>
+                            </td>
+                            <td>{{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="action-cell">
+                                <div class="btn-group btn-group-sm" onclick="event.stopPropagation()">
+                                    {% if complaint.is_new_source %}
+                                    <span class="badge bg-danger me-1 align-self-center">New</span>
+                                    {% endif %}
+                                    <a href="{{ url_for('admin_complaint_details', complaint_id=complaint.id) }}"
+                                       class="btn btn-outline-primary" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('admin_messages') }}?student_id={{ complaint.student_id }}"
+                                       class="btn btn-outline-info" title="Message Student">
+                                        <i class="fas fa-envelope"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">No Complaints Found</h4>
+                <p class="text-muted">No complaints match your current filters.</p>
+                <a href="{{ url_for('manage_complaints') }}" class="btn btn-primary">
+                    <i class="fas fa-refresh me-2"></i>Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Make complaint rows clickable
+document.addEventListener('DOMContentLoaded', function() {
+    const clickableRows = document.querySelectorAll('.clickable-row');
+    
+    clickableRows.forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Don't navigate if clicking on action buttons
+            if (!e.target.closest('.action-cell')) {
+                const url = this.getAttribute('data-url');
+                if (url) {
+                    window.location.href = url;
+                }
+            }
+        });
+    });
+});
+</script>
+
+<style>
+/* Custom styles for this page */
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.clickable-row:hover {
+    background-color: #f8f9fa;
+}
+
+.action-cell .btn-group {
+    position: relative;
+    z-index: 10;
+}
+
+.badge-rejected {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+.new-source-row {
+    background-color: #fff4e6 !important;
+    border-left: 3px solid #fd7e14;
+}
+
+.action-cell {
+    position: relative;
+}
+
+.action-cell .btn-group {
+    position: relative;
+    z-index: 10;
+}
+</style>
+{% endblock %}

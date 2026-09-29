@@ -1,0 +1,779 @@
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ student.full_name }} - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 px-2 px-sm-3 px-lg-4 ccms-page admin-chat-page">
+    <div class="row gx-0 h-100">
+        <div class="col-12 h-100">
+            <div class="card w-100 card-modern reveal-on-scroll" style="display:flex; flex-direction:column; height:calc(100vh - 120px); min-height:0; overflow: hidden;">
+                <div class="card-header d-flex justify-content-between align-items-center" style="position: sticky; top: 0; z-index: 1070; background-color: #0d6efd !important; color: #ffffff !important;">
+                    <div>
+                        <h5 class="mb-0" style="color: #ffffff !important;">
+                            <i class="fas fa-comments me-2"></i>Chat with {{ student.full_name }}
+                            {% if student.student_id %}
+                            <small style="color: rgba(255,255,255,0.95) !important;">({{ student.student_id }})</small>
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('student_details', student_id=student.id) }}" class="btn btn-light btn-sm text-dark border-2" style="border-color: rgba(255,255,255,0.8) !important; color: #000000 !important;">
+                            <i class="fas fa-user me-1"></i>Student Profile
+                        </a>
+                        {% if complaints %}
+                        <div class="dropdown">
+                            <button class="btn btn-light btn-sm dropdown-toggle text-dark border-2" type="button" id="complaintsDropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" style="border-color: rgba(255,255,255,0.8) !important; font-weight: 600; color: #000000 !important;">
+                                <i class="fas fa-file-alt me-1"></i>Complaints ({{ complaints|length }})
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="complaintsDropdown" style="border: 2px solid #0066cc;">
+                                {% for complaint in complaints %}
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('admin_complaint_details', complaint_id=complaint.id) }}" style="padding: 10px 15px;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span style="font-weight: 500;">{{ complaint.category }}</span>
+                                            <small class="badge {% if complaint.status == 'Solved' %}bg-success{% elif complaint.status == 'Pending' %}bg-warning text-dark{% elif complaint.status == 'In Progress' %}bg-info text-dark{% else %}bg-secondary{% endif %} ms-2">{{ complaint.status }}</small>
+                                        </div>
+                                        <small class="text-muted">{{ complaint.created_at.strftime('%b %d, %Y') }}</small>
+                                    </a>
+                                </li>
+                                {% if not loop.last %}
+                                <li><hr class="dropdown-divider my-1"></li>
+                                {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        <a href="{{ url_for('admin_messages') }}" class="btn btn-light btn-sm text-dark border-2" style="border-color: rgba(255,255,255,0.8) !important; color: #000000 !important;">
+                            <i class="fas fa-arrow-left me-1"></i>Back
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0 d-flex flex-column" style="flex:1 1 auto; min-height:0; overflow:hidden;">
+                    <style>
+                        .admin-chat-page { min-height: calc(100vh - 120px); max-height: calc(100vh - 120px); overflow: hidden; }
+                        .admin-chat-page .row { height: 100%; min-height: 0; }
+                        .admin-chat-page .col-12 { height: 100%; min-height: 0; }
+                        .admin-chat-page .card-body { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow:hidden; }
+                        .admin-chat-page .quick-msg-bar,
+                        .admin-chat-page .card-footer { flex-shrink: 0; }
+                        #messages-container { display:flex; flex-direction:column; flex:1 1 0; min-height:0; overflow-y:auto; }
+                        .chat-message {
+                            width: 100%;
+                            align-items: flex-end;
+                        }
+                        .message-bubble {
+                            max-width: 72%;
+                            width: auto;
+                            display: inline-flex;
+                            flex-direction: column;
+                            word-wrap: break-word;
+                            overflow-wrap: anywhere;
+                            padding: 14px 18px;
+                            border-radius: 24px;
+                        }
+                        .message-bubble.bg-primary {
+                            background: linear-gradient(135deg, #0066cc 0%, #004499 100%) !important;
+                            color: #ffffff !important;
+                            margin-left: auto;
+                            border-radius: 24px !important;
+                        }
+                        .message-bubble.bg-white {
+                            background: #ffffff !important;
+                            color: #2d3748 !important;
+                            margin-right: auto;
+                            border-radius: 24px !important;
+                        }
+                    </style>
+                    <!-- Messages Container -->
+                    <div id="messages-container" class="p-3" style="flex: 1 1 0; min-height:0; overflow-y: auto; background-color: #f8f9fa; padding-top: 20px; padding-bottom: 24px;">
+                        {% if messages %}
+                            {% for message in messages %}
+                            <div class="chat-message mb-3 d-flex {% if message.message_type == 'sent' %}justify-content-end{% else %}justify-content-start{% endif %}" data-message-id="{{ message.id }}" data-created-at="{{ message.created_at_iso }}">
+                                <div class="message-bubble {% if message.message_type == 'sent' %}bg-primary text-white{% else %}bg-white border{% endif %}" 
+                                     style="max-width: 72%; padding: 10px 15px; border-radius: 18px; word-wrap: break-word;">
+                                    {% if message.message_type == 'received' %}
+                                    <div class="fw-bold mb-1" style="font-size: 0.85em;">
+                                        {{ message.display_name }}
+                                    </div>
+                                    {% endif %}
+                                    {% if message.message %}
+                                    <div class="mb-1">{{ message.message }}</div>
+                                    {% endif %}
+                                    {% if message.attachment_url %}
+                                    <div class="mt-2">
+                                        {% if message.attachment_type and message.attachment_type.startswith('image/') %}
+                                        <a href="{{ message.attachment_url }}" target="_blank" rel="noopener">
+                                            <img src="{{ message.attachment_url }}" class="img-fluid rounded border" style="max-height: 160px;" alt="{{ message.attachment_name or 'Image attachment' }}">
+                                        </a>
+                                        {% else %}
+                                        <a href="{{ message.attachment_url }}" target="_blank" rel="noopener" class="btn btn-sm {% if message.message_type == 'sent' %}btn-light{% else %}btn-outline-primary{% endif %}">
+                                            <i class="fas fa-file me-1"></i>{{ message.attachment_name or 'Open attachment' }}
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                    <div class="d-flex justify-content-between align-items-center gap-2" style="font-size: 0.75em; opacity: 0.7;">
+                                        <span>{{ message.created_at }}</span>
+                                        {% if false %}
+                                        <button type="button" class="btn btn-link p-0 text-reset delete-message-btn" data-message-id="{{ message.id }}" title="Delete message">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-comments fa-3x mb-3"></i>
+                                <p>No messages yet. Start the conversation!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Quick Message Buttons -->
+                    <div class="quick-msg-bar bg-light p-3 border-top" style="background: white; box-shadow: 0 -2px 16px rgba(15,23,42,0.06);">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="fas fa-bolt text-warning"></i>
+                            <small class="text-muted fw-semibold">Quick Message</small>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm quick-msg-btn qm-status" data-msg="status">
+                                <i class="fas fa-info-circle me-1"></i>Complaint Update
+                            </button>
+                            <button type="button" class="btn btn-sm quick-msg-btn qm-urgent" data-msg="urgent">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Urgent Notice
+                            </button>
+                            <button type="button" class="btn btn-sm quick-msg-btn qm-meeting" data-msg="meeting">
+                                <i class="fas fa-calendar-check me-1"></i>Schedule Meeting
+                            </button>
+                            <button type="button" class="btn btn-sm quick-msg-btn qm-follow" data-msg="follow">
+                                <i class="fas fa-undo me-1"></i>Follow-up Required
+                            </button>
+                            <button type="button" class="btn btn-sm quick-msg-btn qm-docs" data-msg="docs">
+                                <i class="fas fa-file-download me-1"></i>Request Documents
+                            </button>
+                            <button type="button" class="btn btn-sm quick-msg-btn qm-resolved" data-msg="resolved">
+                                <i class="fas fa-check-circle me-1"></i>Mark as Resolved
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Message Input -->
+                    <div class="card-footer bg-white border-top p-3" style="position: relative; z-index: 1065;">
+                        <form id="message-form" class="d-flex gap-2 align-items-center" style="width: 100%; flex-wrap: nowrap;" enctype="multipart/form-data">
+                            <input type="hidden" id="student_id" value="{{ student.id }}">
+                            <input type="file" id="attachment-input" class="d-none" name="attachment" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
+                            <button type="button" class="btn btn-outline-secondary" id="attach-btn" title="Attach file">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <textarea id="message-input" 
+                                      class="form-control" 
+                                      style="flex: 1 1 100%; min-width: 0; width: 100%; max-width: 100%; resize: none;"
+                                      placeholder="Type your message... (or click a Quick Message button)" 
+                                      rows="1" 
+                                      autocomplete="off"></textarea>
+                            <button type="submit" class="btn btn-primary" data-no-loading="1">
+                                    <i class="fas fa-paper-plane me-1"></i>Send
+                                </button>
+                        </form>
+                        <div id="attachment-preview" class="small text-primary fw-semibold mt-2 d-none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+{% if messages %}
+    var lastMessageId = {{ messages[-1].id }};
+    var firstMessageId = {{ messages[0].id }};
+    var hasMoreOlder = {{ 'true' if messages|length >= 25 else 'false' }};
+{% else %}
+    var lastMessageId = 0;
+    var firstMessageId = 0;
+    var hasMoreOlder = false;
+{% endif %}
+    var studentId = {{ student.id }};
+
+// Auto-scroll to bottom on load
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('messages-container');
+    if (container) {
+        // Ensure the latest message is visible on load.
+        container.style.scrollBehavior = 'auto';
+        container.scrollTop = container.scrollHeight;
+        window.requestAnimationFrame(function() {
+            container.scrollTop = container.scrollHeight;
+            setTimeout(function() {
+                container.scrollTop = container.scrollHeight;
+            }, 50);
+        });
+    }
+    
+    // Auto-expanding textarea functionality - robust solution
+    const messageInput = document.getElementById('message-input');
+    if (messageInput) {
+        // Auto-expand textarea based on content
+        function adjustHeight() {
+            // Reset to auto to get proper scrollHeight
+            messageInput.style.height = 'auto';
+            // Set new height based on content
+            const newHeight = Math.min(Math.max(messageInput.scrollHeight, 44), 120);
+            messageInput.style.height = newHeight + 'px';
+        }
+        
+        // Multiple event listeners for reliability
+        messageInput.addEventListener('input', adjustHeight);
+        messageInput.addEventListener('keyup', adjustHeight);
+        messageInput.addEventListener('paste', function() {
+            setTimeout(adjustHeight, 10);
+        });
+        messageInput.addEventListener('change', adjustHeight);
+        
+        // Initial adjustment
+        adjustHeight();
+        
+        // Also adjust on window resize (in case)
+        window.addEventListener('resize', adjustHeight);
+    }
+    // Explicitly initialize the complaints dropdown in case automatic data-api binding is not active.
+    const complaintsToggle = document.getElementById('complaintsDropdown');
+    if (complaintsToggle && typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+        new bootstrap.Dropdown(complaintsToggle);
+    }    
+    // Poll for new messages every 3 seconds
+    setInterval(function() {
+        fetchNewMessages();
+    }, 3000);
+});
+
+    // Send message
+document.getElementById('message-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const messageInput = document.getElementById('message-input');
+    const attachmentInput = document.getElementById('attachment-input');
+    const messageText = messageInput.value.trim();
+    const attachmentFile = attachmentInput.files[0];
+    
+    if (!messageText && !attachmentFile) return;
+
+    const formData = new FormData();
+    formData.append('student_id', studentId);
+    formData.append('message', messageText);
+    if (attachmentFile) {
+        formData.append('attachment', attachmentFile);
+    }
+
+    // Optimistic UI: create a temporary message with a temp_id
+    const tempId = 't' + Date.now() + Math.floor(Math.random()*1000);
+    const tempMessage = {
+        id: null,
+        temp_id: tempId,
+        message: messageText,
+        display_name: 'You',
+        message_type: 'sent',
+        created_at: new Date().toLocaleTimeString(),
+        attachment_url: attachmentFile ? URL.createObjectURL(attachmentFile) : null,
+        attachment_name: attachmentFile ? attachmentFile.name : null,
+        attachment_type: attachmentFile ? attachmentFile.type : null,
+        created_at_iso: new Date().toISOString()
+    };
+    addMessageToUI(tempMessage, 'sent');
+    messageInput.value = '';
+    attachmentInput.value = '';
+    updateAttachmentPreview();
+
+    fetch('{{ url_for("admin_send_message_to_student") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            lastMessageId = data.message && data.message.id ? data.message.id : lastMessageId;
+            // mark temp message as delivered
+            const el = document.querySelector(`.chat-message[data-temp-id="${tempId}"]`);
+            if (el) {
+                el.dataset.messageId = data.message && data.message.id ? data.message.id : '';
+                const status = el.querySelector('.delivered-status');
+                if (status) status.innerHTML = '<i class="fas fa-check-circle"></i> Delivered';
+            }
+        } else {
+            alert('Error: ' + (data.message || 'Failed to send message'));
+            // mark temp message as failed
+            const el = document.querySelector(`.chat-message[data-temp-id="${tempId}"]`);
+            if (el) {
+                const status = el.querySelector('.delivered-status');
+                if (status) status.innerHTML = '<i class="fas fa-times text-danger"></i> Failed';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to send message. Please try again.');
+        const el = document.querySelector(`.chat-message[data-temp-id="${tempId}"]`);
+        if (el) {
+            const status = el.querySelector('.delivered-status');
+            if (status) status.innerHTML = '<i class="fas fa-times text-danger"></i> Failed';
+        }
+    });
+});
+
+// Fetch new messages
+function fetchNewMessages() {
+    fetch(`/admin/get-new-messages/${studentId}?last_id=${lastMessageId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.messages && data.messages.length > 0) {
+                data.messages.forEach(msg => {
+                    addMessageToUI(msg, 'received');
+                    lastMessageId = Math.max(lastMessageId, msg.id);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching messages:', error);
+        });
+}
+
+// Add message to UI
+function addMessageToUI(message, type) {
+    const container = document.getElementById('messages-container');
+    const createdAt = message.created_at_iso || message.created_at;
+    const messageDate = new Date(createdAt.replace(' ', 'T'));
+    const previousMessage = container.querySelector('.chat-message:last-of-type');
+    const previousDate = previousMessage ? new Date(previousMessage.dataset.createdAt.replace(' ', 'T')) : null;
+    maybeInsertTimeSeparator(container, previousDate, messageDate);
+
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chat-message mb-3 d-flex ${type === 'sent' ? 'justify-content-end' : 'justify-content-start'}`;
+    if (message.temp_id) messageDiv.dataset.tempId = message.temp_id;
+    messageDiv.dataset.messageId = message.id || '';
+    messageDiv.dataset.createdAt = createdAt;
+    
+    const bubbleClass = type === 'sent' ? 'bg-primary text-white' : 'bg-white border';
+    const displayName = type === 'sent' ? 'You' : message.display_name || 'Student';
+    
+    const messageContent = message.message ? `<div class="mb-1">${escapeHtml(message.message)}</div>` : '';
+    const attachmentHtml = renderAttachmentHtml(message, type);
+    // add delivered status for sent messages (optimistic)
+    const statusHtml = type === 'sent' ? `<div class="mt-2 delivered-status small text-white d-flex justify-content-end" style="opacity:0.9"><i class="fas fa-spinner fa-pulse"></i> Sending...</div>` : '';
+
+    messageDiv.innerHTML = `
+        <div class="message-bubble ${bubbleClass}" 
+             style="max-width: 72%; padding: 10px 15px; border-radius: 18px; word-wrap: break-word;">
+            ${type === 'received' ? `<div class="fw-bold mb-1" style="font-size: 0.85em;">${displayName}</div>` : ''}
+            ${messageContent}
+            ${attachmentHtml}
+                <div class="d-flex justify-content-between align-items-center gap-2" style="font-size: 0.75em; opacity: 0.7;">
+                    <span>${message.created_at}</span>
+                </div>
+            ${statusHtml}
+        </div>
+    `;
+    
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function renderAttachmentHtml(message, type) {
+    if (!message.attachment_url) return '';
+    const fileName = escapeHtml(message.attachment_name || 'Attachment');
+    if ((message.attachment_type || '').startsWith('image/')) {
+        return `<div class="mt-2"><a href="${message.attachment_url}" target="_blank" rel="noopener"><img src="${message.attachment_url}" class="img-fluid rounded border" style="max-height:160px;" alt="${fileName}"></a></div>`;
+    }
+    const btnClass = type === 'sent' ? 'btn-light' : 'btn-outline-primary';
+    return `<div class="mt-2"><a href="${message.attachment_url}" target="_blank" rel="noopener" class="btn btn-sm ${btnClass}"><i class="fas fa-file me-1"></i>${fileName}</a></div>`;
+}
+
+function maybeInsertTimeSeparator(container, previousDate, currentDate) {
+    if (!(currentDate instanceof Date) || Number.isNaN(currentDate.getTime())) return;
+    const shouldInsert = !previousDate || ((currentDate - previousDate) / 3600000) >= 1;
+    if (!shouldInsert) return;
+    const separator = document.createElement('div');
+    separator.className = 'text-center my-3 text-muted small time-separator';
+    separator.innerHTML = `<span class="px-2 py-1 bg-white rounded-pill border">${formatSeparatorLabel(currentDate)}</span>`;
+    container.appendChild(separator);
+}
+
+function formatSeparatorLabel(date) {
+    const now = new Date();
+    const diffDays = Math.floor((now - date) / 86400000);
+    const diffYears = now.getFullYear() - date.getFullYear();
+    if (diffYears >= 1) {
+        return date.toLocaleString([], { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+    if (diffDays >= 1) {
+        return date.toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    }
+    return date.toLocaleString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function applyInitialSeparators() {
+    const container = document.getElementById('messages-container');
+    const messages = [...container.querySelectorAll('.chat-message')];
+    let previousDate = null;
+    messages.forEach(msg => {
+        const currentDate = new Date((msg.dataset.createdAt || '').replace(' ', 'T'));
+        if (!previousDate || ((currentDate - previousDate) / 3600000) >= 1) {
+            const separator = document.createElement('div');
+            separator.className = 'text-center my-3 text-muted small time-separator';
+            separator.innerHTML = `<span class="px-2 py-1 bg-white rounded-pill border">${formatSeparatorLabel(currentDate)}</span>`;
+            msg.parentNode.insertBefore(separator, msg);
+        }
+        previousDate = currentDate;
+    });
+}
+
+function updateAttachmentPreview() {
+    const attachmentInput = document.getElementById('attachment-input');
+    const preview = document.getElementById('attachment-preview');
+    const file = attachmentInput.files[0];
+    if (!file) {
+        preview.classList.add('d-none');
+        preview.textContent = '';
+        return;
+    }
+    preview.classList.remove('d-none');
+    preview.innerHTML = `<i class="fas fa-paperclip me-1"></i>Attached: ${escapeHtml(file.name)}`;
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+document.getElementById('attach-btn').addEventListener('click', function () {
+    document.getElementById('attachment-input').click();
+});
+document.getElementById('attachment-input').addEventListener('change', updateAttachmentPreview);
+applyInitialSeparators();
+
+// Quick Message buttons - prefill message input with template messages
+const quickMsgMessages = {
+    status: "Good day! Your complaint is currently being processed, and we will provide you with an update as soon as possible.",
+
+    urgent: "Good day! Your urgent concern has been received and is being prioritized for immediate action.",
+
+    meeting: "Good day! We are available to meet with you, and we will coordinate a schedule based on your preferred time.",
+
+    follow: "Good day! Your request to reopen the complaint has been acknowledged and is now under further review.",
+
+    docs: "Good day! We have received your submitted documents and they are now being reviewed for verification.",
+
+    resolved: "Good day! Your complaint has been resolved, and we will notify you if any further action is required."
+};
+
+document.querySelectorAll('.quick-msg-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const msgType = this.dataset.msg;
+        const message = quickMsgMessages[msgType];
+        const messageInput = document.getElementById('message-input');
+        if (message && messageInput) {
+            messageInput.value = message;
+            messageInput.focus();
+            // Highlight the placeholder areas for user to fill in
+            messageInput.select();
+        }
+    });
+});
+
+// Delete message handler removed (delete buttons are hidden)
+
+
+// --- Infinite scroll up: load older messages when user scrolls near top ---
+// Prepend older messages to the top of the container while preserving scroll position
+function prependMessagesToUI(messages) {
+    if (!messages || messages.length === 0) return;
+    const container = document.getElementById('messages-container');
+    if (!container) return;
+
+    // remove existing time separators to avoid duplicates, we'll reinsert
+    container.querySelectorAll('.time-separator').forEach(el => el.remove());
+
+    const previousScrollHeight = container.scrollHeight;
+    const firstChild = container.firstChild;
+
+    messages.forEach(msg => {
+        const createdAt = msg.created_at_iso || msg.created_at;
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message mb-3 d-flex ${msg.message_type === 'sent' ? 'justify-content-end' : 'justify-content-start'}`;
+        messageDiv.dataset.messageId = msg.id;
+        messageDiv.dataset.createdAt = createdAt;
+
+        const bubbleClass = msg.message_type === 'sent' ? 'bg-primary text-white' : 'bg-white border';
+        const displayName = msg.message_type === 'sent' ? 'You' : (msg.display_name || 'Student');
+        const messageContent = msg.message ? `<div class="mb-1">${escapeHtml(msg.message)}</div>` : '';
+        const attachmentHtml = renderAttachmentHtml(msg, msg.message_type === 'sent' ? 'sent' : 'received');
+
+        messageDiv.innerHTML = `
+            <div class="message-bubble ${bubbleClass}" 
+                 style="max-width: 72%; padding: 10px 15px; border-radius: 18px; word-wrap: break-word;">
+                ${msg.message_type === 'received' ? `<div class="fw-bold mb-1" style="font-size: 0.85em;">${displayName}</div>` : ''}
+                ${messageContent}
+                ${attachmentHtml}
+                <div class="d-flex justify-content-between align-items-center gap-2" style="font-size: 0.75em; opacity: 0.7;">
+                    <span>${msg.created_at}</span>
+                
+                </div>
+            </div>
+        `;
+
+        container.insertBefore(messageDiv, firstChild);
+    });
+
+    // Re-apply time separators cleanly
+    applyInitialSeparators();
+
+    // Adjust scroll so view remains where the user was
+    const newScrollHeight = container.scrollHeight;
+    container.scrollTop = newScrollHeight - previousScrollHeight + container.scrollTop;
+
+    // Update firstMessageId
+    const newFirst = container.querySelector('.chat-message');
+    if (newFirst) {
+        firstMessageId = parseInt(newFirst.dataset.messageId || firstMessageId, 10);
+    }
+}
+
+// Load older messages from server
+function loadOlderMessages() {
+    if (loadingOlder || !hasMoreOlder || !firstMessageId) return;
+    loadingOlder = true;
+    const limit = 25;
+    fetch(`/admin/get-older-messages/${studentId}?before_id=${firstMessageId}&limit=${limit}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.messages && data.messages.length > 0) {
+                prependMessagesToUI(data.messages);
+                // if less than limit returned, we've reached the start
+                if (data.messages.length < limit) {
+                    hasMoreOlder = false;
+                }
+            } else {
+                hasMoreOlder = false;
+            }
+        })
+        .catch(err => console.error('Error loading older messages:', err))
+        .finally(() => { loadingOlder = false; });
+}
+
+// Attach scroll listener to load older messages when scrolled near top
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('messages-container');
+    if (!container) return;
+
+    let scrollDebounce = null;
+    container.addEventListener('scroll', function() {
+        if (scrollDebounce) clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(function() {
+            if (container.scrollTop < 120) {
+                loadOlderMessages();
+            }
+        }, 120);
+    });
+});
+</script>
+
+<style>
+.message-bubble {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#messages-container {
+    scroll-behavior: smooth;
+}
+
+#messages-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+#messages-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#messages-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+#messages-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Quick Message Button Styles */
+.quick-msg-bar {
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.quick-msg-btn {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.quick-msg-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.quick-msg-btn:active {
+    transform: translateY(0);
+}
+
+/* Individual button color schemes */
+.qm-status {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+.qm-status:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+}
+
+.qm-urgent {
+    background: #fff1f2;
+    color: #e11d48;
+    border-color: #fecdd3;
+}
+.qm-urgent:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+}
+
+.qm-meeting {
+    background: #f0fdf4;
+    color: #16a34a;
+    border-color: #bbf7d0;
+}
+.qm-meeting:hover {
+    background: #dcfce7;
+    border-color: #86efac;
+}
+
+.qm-follow {
+    background: #fefce8;
+    color: #b45309;
+    border-color: #fde68a;
+}
+.qm-follow:hover {
+    background: #fef9c3;
+    border-color: #fcd34d;
+}
+
+.qm-docs {
+    background: #faf5ff;
+    color: #7c3aed;
+    border-color: #ddd6fe;
+}
+.qm-docs:hover {
+    background: #ede9fe;
+    border-color: #c4b5fd;
+}
+
+.qm-resolved {
+    background: #f0fdf4;
+    color: #059669;
+    border-color: #a7f3d0;
+}
+.qm-resolved:hover {
+    background: #ccfbf1;
+    border-color: #5eead4;
+}
+
+@media (max-width: 576px) {
+    .quick-msg-btn {
+        flex: 1;
+        min-width: 100px;
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+    }
+}
+
+/* Sticky Header Enhancements */
+.sticky-top {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1020 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.card-header.sticky-top {
+    background: linear-gradient(135deg, #0066cc 0%, #004499 100%) !important;
+    border-bottom: 3px solid #003d7a !important;
+}
+
+.sticky-top .btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+}
+
+.sticky-top .btn-outline-light:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-color: white !important;
+    color: white !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+.sticky-top .btn-light {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    color: #0066cc !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+}
+
+.sticky-top .btn-light:hover {
+    background-color: white !important;
+    border-color: white !important;
+    color: #004499 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.card-header {
+    overflow: visible !important;
+}
+
+.card-modern {
+    overflow: visible !important;
+}
+
+.dropdown-menu {
+    position: absolute !important;
+    border: 2px solid #0066cc !important;
+    background-color: var(--surface-subtle) !important;
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3) !important;
+    z-index: 2090 !important;
+    max-height: 56vh !important;
+    overflow-y: auto !important;
+    min-width: 280px !important;
+}
+
+.dropdown-menu .dropdown-item {
+    background-color: transparent !important;
+}
+
+.dropdown-item:hover {
+    background-color: #e6f2ff !important;
+    color: #004499 !important;
+}
+</style>
+{% endblock %}

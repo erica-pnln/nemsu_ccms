@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Contact - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5 ccms-page">
+
+    <div class="form-container">
+        <div class="page-header mb-4">
+            <h2><i class="fas fa-envelope me-2 text-brand"></i><span data-typing="Contact Us" data-typing-speed="85">Contact Us</span></h2>
+        </div>
+
+        <!-- Contact details grid -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-address-card"></i> Contact Information</div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="fas fa-map-marker-alt text-brand mt-1"></i>
+                        <div>
+                            <strong>Address</strong>
+                            <p class="mb-0 text-muted">North Eastern Mindanao State University<br>Main Campus</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="fas fa-phone text-brand mt-1"></i>
+                        <div>
+                            <strong>Phone</strong>
+                            <p class="mb-0 text-muted">(086) 123-4567<br>Administration Office</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="fas fa-envelope text-brand mt-1"></i>
+                        <div>
+                            <strong>Email</strong>
+                            <p class="mb-0 text-muted">ccms@nemsu.edu.ph<br>Support Team</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="fas fa-clock text-brand mt-1"></i>
+                        <div>
+                            <strong>Office Hours</strong>
+                            <p class="mb-0 text-muted">Mon–Fri: 8:00 AM – 5:00 PM<br>Closed on Weekends</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical support -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-tools"></i> Technical Support</div>
+            <p class="text-muted mb-2">For technical issues with the CCMS platform, contact our IT support team:</p>
+            <ul class="list-unstyled mb-0">
+                <li class="mb-1"><strong>Email:</strong> itsupport@nemsu.edu.ph</li>
+                <li class="mb-1"><strong>Phone:</strong> (086) 123-4567 Ext. 123</li>
+                <li><strong>Office:</strong> IT Department, Administration Building</li>
+            </ul>
+        </div>
+
+        <!-- Emergency contacts -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-phone-alt"></i> Emergency Contacts</div>
+            <div class="alert alert-warning mb-0">
+                <p class="mb-2"><strong>For emergency situations requiring immediate attention:</strong></p>
+                <ul class="mb-0">
+                    <li>Campus Security: (086) 123-4567 Ext. 911</li>
+                    <li>Student Affairs Office: (086) 123-4567 Ext. 222</li>
+                    <li>Guidance Office: (086) 123-4567 Ext. 333</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Need Help?</strong> If you're experiencing issues with the system or have questions about the complaint process, please use the messaging feature within your dashboard to contact administrators directly.
+        </div>
+    </div>
+</div>
+{% endblock %}

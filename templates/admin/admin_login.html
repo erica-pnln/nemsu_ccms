@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<style>
+.auth-page {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+    background: #f8f9fb;
+}
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.auth-head {
+    background: #0C447C;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.auth-head-icon {
+    width: 46px; height: 46px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    color: #EF9F27;
+    flex-shrink: 0;
+}
+.auth-head h1 { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.auth-head p  { font-size: 11px; color: rgba(255,255,255,.6); margin: 0; }
+.auth-body { padding: 28px; }
+.auth-body .form-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.auth-body .form-control {
+    background: #f8f9fb;
+    border: 1px solid rgba(0,0,0,.1);
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 9px 12px;
+    color: #1a1a2e;
+}
+.auth-body .form-control:focus {
+    border-color: #3B6D11;
+    background: #fff;
+    box-shadow: none;
+}
+.badge-secure {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #EAF3DE; color: #3B6D11;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 20px;
+}
+.auth-links { text-align: center; margin-top: 20px; }
+.auth-links a { font-size: 12px; color: #9ca3af; text-decoration: none; display: block; margin-bottom: 4px; }
+.auth-links a:hover { color: #6c757d; }
+.auth-note { font-size: 11px; color: #9ca3af; text-align: center; margin-top: 12px; }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-head">
+            <div class="auth-head-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <h1>Admin login</h1>
+                <p>Authorized personnel only</p>
+            </div>
+        </div>
+        <div class="auth-body">
+            <div class="text-center">
+                <span class="badge-secure">
+                    <i class="fas fa-lock"></i> Secure access
+                </span>
+            </div>
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username"
+                           placeholder="Enter your username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="••••••••" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-success">Sign in</button>
+                </div>
+            </form>
+            <p class="auth-note">Access requires authorized administrator credentials</p>
+            <div class="auth-links">
+                <a href="{{ url_for('index') }}">← Back to home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

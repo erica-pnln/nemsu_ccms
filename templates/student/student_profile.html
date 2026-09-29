@@ -1,0 +1,743 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - NEMSU CCMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-page {
+    min-height: 100vh;
+    padding: 1.25rem 0 2rem;
+}
+
+.profile-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.profile-header {
+    background: var(--surface-elevated);
+    border-radius: var(--r-xl);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-base);
+    box-shadow: var(--shadow-sm);
+}
+
+.profile-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.profile-subtitle {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.profile-sidebar {
+    background: var(--surface-elevated);
+    border-radius: var(--r-lg);
+    padding: 1.25rem;
+    border: 1px solid var(--border-base);
+    box-shadow: var(--shadow-sm);
+    height: fit-content;
+    position: sticky;
+    top: 88px;
+}
+
+.profile-main {
+    background: var(--surface-elevated);
+    border-radius: var(--r-lg);
+    padding: 1.25rem;
+    border: 1px solid var(--border-base);
+    box-shadow: var(--shadow-sm);
+}
+
+.profile-photo-container {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    margin: 0 auto 1rem;
+}
+
+.profile-photo {
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 1px var(--border-base), 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.profile-photo-placeholder {
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 1px var(--border-base), 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.profile-photo-btn {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--brand-500);
+    border: 2px solid #fff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--t-base);
+    box-shadow: 0 8px 20px rgba(26, 86, 219, 0.3);
+}
+
+.profile-photo-btn:hover {
+    background: var(--brand-600);
+    transform: translateY(-1px);
+}
+
+.profile-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    text-align: center;
+}
+
+.profile-id {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 0.9rem;
+}
+
+.profile-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+    margin-bottom: 1.15rem;
+}
+
+.profile-badge {
+    padding: 0.32rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid transparent;
+}
+
+.badge-course {
+    background: rgba(14, 165, 233, 0.12);
+    border-color: rgba(14, 165, 233, 0.35);
+    color: #0369a1;
+}
+
+.badge-year {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: rgba(22, 163, 74, 0.35);
+    color: #166534;
+}
+
+.badge-account {
+    background: rgba(26, 86, 219, 0.12);
+    border-color: rgba(26, 86, 219, 0.35);
+    color: var(--brand-700);
+}
+
+.stats-card {
+    background: var(--surface-subtle);
+    border-radius: var(--r-md);
+    padding: 0.95rem;
+    border: 1px solid var(--border-subtle);
+}
+
+.stats-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.stats-table {
+    width: 100%;
+}
+
+.stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.58rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.stats-row:last-child {
+    border-bottom: none;
+}
+
+.stats-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.stats-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stats-value.success { color: #15803d; }
+.stats-value.warning { color: #b45309; }
+
+.profile-form-section {
+    margin-bottom: 0.85rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-md);
+    padding: 0.95rem;
+    background: var(--surface-subtle);
+}
+
+.form-section-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.form-control-profile {
+    border: 1px solid var(--border-base);
+    border-radius: var(--r-md);
+    padding: 0.68rem 0.86rem;
+    font-size: 0.92rem;
+    transition: var(--t-base);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+}
+
+.form-control-profile:focus {
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 0.18rem rgba(26, 86, 219, 0.14);
+}
+
+.form-control-profile:disabled {
+    background: #f8fafc;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+.form-label-profile {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    font-size: 0.84rem;
+}
+
+.form-text-profile {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.32rem;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: flex-end;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-base);
+}
+
+.btn-profile-primary {
+    background: var(--brand-500);
+    color: #fff;
+    border: 1px solid var(--brand-500);
+    padding: 0.62rem 1rem;
+    border-radius: var(--r-md);
+    font-weight: 600;
+}
+
+.btn-profile-primary:hover {
+    background: var(--brand-600);
+    border-color: var(--brand-600);
+    color: #fff;
+}
+
+.btn-profile-secondary {
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-base);
+    padding: 0.62rem 1rem;
+    border-radius: var(--r-md);
+    font-weight: 600;
+}
+
+.btn-profile-secondary:hover {
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+}
+
+.profile-menu-btn {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-base);
+    color: var(--text-primary);
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-menu-btn:hover {
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+}
+
+.profile-hint {
+    background: rgba(26, 86, 219, 0.08);
+    border: 1px solid rgba(26, 86, 219, 0.2);
+    padding: 0.78rem 0.9rem;
+    border-radius: var(--r-md);
+    margin-bottom: 0.9rem;
+}
+
+.profile-hint-text {
+    color: #1e3a8a;
+    font-size: 0.84rem;
+    margin: 0;
+}
+
+/* Ensure modal backdrop is always clickable */
+.modal-backdrop {
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 0 0.8rem;
+    }
+
+    .profile-header, .profile-sidebar, .profile-main {
+        padding: 1rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .profile-title {
+        font-size: 1.45rem;
+    }
+
+    .profile-actions {
+        flex-direction: column;
+    }
+
+    .btn-profile-primary, .btn-profile-secondary {
+        width: 100%;
+    }
+
+    .profile-sidebar {
+        position: static;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-ui-page profile-page ccms-page">
+    <div class="student-ui-container profile-container">
+        
+        <div class="row">
+            <!-- Profile Sidebar -->
+            <div class="col-lg-4">
+                
+                <div class="profile-sidebar">
+                    <!-- Profile Photo Upload Form (No Modal) -->
+                    <div class="profile-photo-container">
+                        {% if profile_photo_url %}
+                        <img src="{{ profile_photo_url }}" alt="Profile photo" class="profile-photo">
+                        {% else %}
+                        <div class="profile-photo-placeholder">
+                            <i class="fas fa-user fa-4x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <form id="quick-photo-form" method="POST" action="{{ url_for('student_upload_profile_photo') }}" enctype="multipart/form-data" style="display:inline;">
+                            <input type="file" id="quickProfilePhoto" name="profile_photo" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" style="display:none;" onchange="submitPhotoForm()">
+                            <button type="button" class="profile-photo-btn" onclick="document.getElementById('quickProfilePhoto').click();" title="Update profile photo">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Profile Info -->
+                    <h2 class="profile-name">{{ student.full_name }}</h2>
+                    <p class="profile-id">
+                        <i class="fas fa-id-card me-1"></i>{{ student.student_id }}<br>
+                    </p>
+
+                    <!-- Profile Badges -->
+                    <div class="profile-badges"><br>
+                        <span class="profile-badge badge-course">
+                            <i class="fas fa-graduation-cap"></i>
+                            {{ student.course if student.course else 'Course not specified' }}
+                        </span>
+                        <span class="profile-badge badge-year">
+                            <i class="fas fa-calendar-alt"></i>
+                            {% if student.year_level %}
+                                {% if student.year_level == '1' %}1st Year
+                                {% elif student.year_level == '2' %}2nd Year
+                                {% elif student.year_level == '3' %}3rd Year
+                                {% elif student.year_level == '4' %}4th Year
+                                {% else %}Year {{ student.year_level }}
+                                {% endif %}
+                            {% else %}
+                                Year not specified
+                            {% endif %}
+                        </span>
+                        <span class="profile-badge badge-account"><br><br>
+                            <i class="fas fa-user"></i>Student Account
+                        </span>
+                    </div>
+
+                    <!-- Account Statistics -->
+                    <div class="stats-card">
+                        <h3 class="stats-title">
+                            <i class="fas fa-chart-bar"></i>Account Statistics
+                        </h3>
+                        <div class="stats-table">
+                            <div class="stats-row">
+                                <span class="stats-label">Member since</span>
+                                <span class="stats-value">{{ student.created_at.strftime('%Y-%m-%d') }}</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">Last login</span>
+                                <span class="stats-value">Today</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">Account status</span>
+                                <span class="stats-value success">Active</span>
+                            </div>
+                            <div class="stats-row">
+                                <span class="stats-label">Email verified</span>
+                                <span class="stats-value warning">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Main Content -->
+            <div class="col-lg-8">
+                <div class="profile-main">
+                    <!-- Profile Header with Menu -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="form-section-title">
+                            <i class="fas fa-id-card"></i>Personal Information
+                        </h2>
+                        <div class="dropdown">
+                            <button type="button" class="profile-menu-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Profile menu">
+                                <i class="fas fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><h6 class="dropdown-header">Profile</h6></li>
+                                <li>
+                                    <button type="button" class="dropdown-item" id="menu-update-profile">
+                                        <i class="fas fa-edit me-2 text-success"></i>Update profile
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header">Account security</h6></li>
+                                <li>
+                                    <button type="button" class="dropdown-item" onclick="changePassword()">
+                                        <i class="fas fa-key me-2 text-primary"></i>Change password
+                                    </button>
+                                </li>
+                                <li>
+                                    <button type="button" class="dropdown-item" onclick="exportData()">
+                                        <i class="fas fa-download me-2 text-info"></i>Export my data
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <button type="button" class="dropdown-item text-danger" onclick="deleteAccount()">
+                                        <i class="fas fa-trash me-2"></i>Request account deletion
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Profile Hint -->
+                    <div id="profile-view-hint" class="profile-hint">
+                        <p class="profile-hint-text">
+                            <i class="fas fa-lock me-1"></i>Your profile is shown in <strong>view-only</strong> mode. Open the menu (<strong>⋮</strong>) and choose <strong>Update profile</strong> to change email, course, or year level.
+                        </p>
+                    </div>
+
+                    <!-- Profile Form -->
+                    <form id="student-profile-edit-form" method="POST" action="{{ url_for('update_student_profile') }}">
+                        <!-- Personal Information Section -->
+                        <div class="profile-form-section">
+                            <h3 class="form-section-title">
+                                <i class="fas fa-user"></i>Personal Information
+                            </h3>
+                            <p id="personal-guidance-note" class="form-text-profile text-danger mb-2 d-none"><u>If changing info in this area, please proceed to the Guidance Office.</u></p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="full_name" class="form-label-profile">Full Name</label>
+                                        <input type="text" class="form-control-profile text-uppercase" id="full_name"
+                                               value="{{ student.full_name }}" disabled>
+                                        <div class="form-text-profile">Name cannot be changed. It is stored in capital letters for official records.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="student_id" class="form-label-profile">Student ID</label>
+                                        <input type="text" class="form-control-profile" id="student_id"
+                                               value="{{ student.student_id }}" disabled>
+                                        <div class="form-text-profile">Student ID cannot be changed</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Information Section -->
+                        <div class="profile-form-section">
+                            <h3 class="form-section-title">
+                                <i class="fas fa-cog"></i>Account Information
+                            </h3>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label-profile">Username</label>
+                                        <input type="text" class="form-control-profile" id="username" name="username"
+                                               value="{{ student.username }}" disabled>
+                                        <div class="form-text-profile">Username cannot be changed by default. Use Update profile to edit it.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label-profile">Email Address</label>
+                                             <input type="email" class="form-control-profile" id="email" name="email"
+                                                 value="{{ student.email }}" required disabled>
+                                        <div class="form-text-profile">Official email address for communication</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Academic Information Section -->
+                        <div class="profile-form-section">
+                            <h3 class="form-section-title">
+                                <i class="fas fa-graduation-cap"></i>Academic Information
+                            </h3>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="course" class="form-label-profile">Course</label>
+                                        <select class="form-select form-control-profile" id="course" name="course" required disabled>
+                                            <option value="" disabled {% if not student.course %}selected{% endif %}>Select your course</option>
+                                            <optgroup label="College of Teacher Education">
+                                                <option value="BEED" {% if student.course =='BEED' %}selected{% endif %}>Bachelor of Elementary Education (BEED)</option>
+                                                <option value="BSED" {% if student.course =='BSED' %}selected{% endif %}>Bachelor of Secondary Education (BSED)</option>
+                                            </optgroup>
+                                            <optgroup label="College of Business and Management">
+                                                <option value="BSBA" {% if student.course =='BSBA' %}selected{% endif %}>Bachelor of Science in Business Administration (BSBA)</option>
+                                                <option value="BSHM" {% if student.course =='BSHM' %}selected{% endif %}>Bachelor of Science in Hospitality Management (BSHM)</option>
+                                            </optgroup>
+                                            <optgroup label="College of Arts and Sciences & Information Technology">
+                                                <option value="BSCS" {% if student.course =='BSCS' %}selected{% endif %}>Bachelor of Science in Computer Science (BSCS)</option>
+                                                <option value="BS Biology" {% if student.course =='BS Biology' %}selected{% endif %}>Bachelor of Science in Biology (BS Biology)</option>
+                                            </optgroup>
+                                            <optgroup label="College of Engineering">
+                                                <option value="BSCE" {% if student.course =='BSCE' %}selected{% endif %}>Bachelor of Science in Civil Engineering (BSCE)</option>
+                                                <option value="BSEE" {% if student.course =='BSEE' %}selected{% endif %}>Bachelor of Science in Electrical Engineering (BSEE)</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="year_level" class="form-label-profile">Year Level</label>
+                                        <select class="form-select form-control-profile" id="year_level" name="year_level" required disabled>
+                                            <option value="" disabled>Select year level</option>
+                                            <option value="1" {% if student.year_level =='1' %}selected{% endif %}>1st Year</option>
+                                            <option value="2" {% if student.year_level =='2' %}selected{% endif %}>2nd Year</option>
+                                            <option value="3" {% if student.year_level =='3' %}selected{% endif %}>3rd Year</option>
+                                            <option value="4" {% if student.year_level =='4' %}selected{% endif %}>4th Year</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Actions -->
+                        <div id="profile-edit-actions" class="d-none">
+                            <div class="profile-actions">
+                                
+                                <button type="submit" class="btn-profile-primary">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                                <button type="button" class="btn-profile-secondary" id="profile-cancel-edit">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const profileInitialValues = {};
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Store initial values for reset
+    ['username', 'email', 'course', 'year_level'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            profileInitialValues[id] = el.value;
+        }
+    });
+});
+
+function setProfileEditMode(on) {
+    // Enable/disable editable fields
+    ['username','email', 'course', 'year_level'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.disabled = !on;
+        }
+    });
+
+    // Show/hide edit actions and hint
+    const actions = document.getElementById('profile-edit-actions');
+    const hint = document.getElementById('profile-view-hint');
+
+    if (actions) {
+        actions.classList.toggle('d-none', !on);
+    }
+    if (hint) {
+        hint.classList.toggle('d-none', on);
+    }
+    // Guidance note visibility when editing
+    const guidance = document.getElementById('guidance-note');
+    if (guidance) guidance.classList.toggle('d-none', !on);
+    const personalGuidance = document.getElementById('personal-guidance-note');
+    if (personalGuidance) personalGuidance.classList.toggle('d-none', !on);
+}
+
+// Update profile button
+document.getElementById('menu-update-profile').addEventListener('click', function () {
+    // Close dropdown
+    const trigger = document.querySelector('[aria-label="Profile menu"]');
+    if (trigger) {
+        const inst = bootstrap.Dropdown.getInstance(trigger);
+        if (inst) inst.hide();
+    }
+    setProfileEditMode(true);
+});
+
+// Cancel editing
+document.getElementById('profile-cancel-edit').addEventListener('click', function () {
+    // Revert fields to initial values
+    ['username','email', 'course', 'year_level'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && Object.prototype.hasOwnProperty.call(profileInitialValues, id)) {
+            el.value = profileInitialValues[id];
+        }
+    });
+    setProfileEditMode(false);
+});
+
+function submitPhotoForm() {
+    const fileInput = document.getElementById('quickProfilePhoto');
+    if (fileInput.files.length === 0) return;
+
+    const file = fileInput.files[0];
+    const maxSize = 5 * 1024 * 1024; // 5 MB
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
+
+    if (file.size > maxSize) {
+        alert('File size exceeds 5 MB. Please choose a smaller image.');
+        fileInput.value = '';
+        return;
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+        alert('Unsupported file type. Please use JPG, PNG, GIF, or WEBP.');
+        fileInput.value = '';
+        return;
+    }
+
+    // Show confirmation before upload
+    if (confirm('Upload this profile photo?')) {
+        document.getElementById('quick-photo-form').submit();
+    } else {
+        fileInput.value = '';
+    }
+}
+
+// Clear file input when modal is closed (so the same file can be re-selected)
+const profilePhotoModal = document.getElementById('profilePhotoModal');
+if (profilePhotoModal) {
+    // Initialize modal with default Bootstrap 5 behavior
+    const modalInstance = new bootstrap.Modal(profilePhotoModal);
+
+    // Close modal on backdrop click
+    profilePhotoModal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            modalInstance.hide();
+        }
+    });
+
+    // Close modal on ESC key
+    profilePhotoModal.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            modalInstance.hide();
+        }
+    });
+
+    // Close modal when shown (to reset state)
+    profilePhotoModal.addEventListener('shown.bs.modal', function() {
+        // Focus on file input for accessibility
+        const fileInput = document.getElementById('modalProfilePhoto');
+        if (fileInput) fileInput.focus();
+    });
+
+    // Clear file input when modal is hidden
+    profilePhotoModal.addEventListener('hidden.bs.modal', function () {
+        const fileInput = document.getElementById('modalProfilePhoto');
+        if (fileInput) {
+            fileInput.value = '';
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}About - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5 ccms-page">
+    <div class="form-container">
+        <!-- Page header -->
+        <div class="page-header mb-4">
+            <h2><i class="fas fa-info-circle me-2 text-brand"></i><span data-typing="About NEMSU CCMS" data-typing-speed="85">About NEMSU CCMS</span></h2>
+        </div>
+
+        <!-- University intro -->
+        <div class="content-section text-center">
+            <i class="fas fa-university display-4 text-brand mb-3 d-block"></i>
+            <h4 class="fw-semibold mb-1">North Eastern Mindanao State University</h4>
+            <p class="text-muted mb-0">Complaint and Concern Management System</p>
+        </div>
+
+        <!-- System Overview -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-layer-group"></i> System Overview</div>
+            <p>The NEMSU Complaint and Concern Management System (CCMS) is a comprehensive platform designed to streamline the process of reporting, tracking, and resolving student concerns and complaints within the university.</p>
+        </div>
+
+        <!-- Mission -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-bullseye"></i> Our Mission</div>
+            <p>To provide a secure, efficient, and transparent channel for students to voice their concerns while enabling administrators to effectively manage and resolve cases in a timely manner.</p>
+        </div>
+
+        <!-- Key Features -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-star"></i> Key Features</div>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>15 Complaint Categories</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Real-time Tracking</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Secure Messaging</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>File Upload Support</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Admin Dashboard</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Feedback System</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaint Categories -->
+        <div class="content-section">
+            <div class="section-title"><i class="fas fa-tags"></i> Complaint Categories</div>
+            <p class="text-muted mb-3">Our system covers a wide range of student concerns including:</p>
+            <div class="row">
+                {% set categories = [
+                    'Academic Concerns', 'Facilities and Infrastructure',
+                    'Teacher / Faculty Concerns', 'Bullying and Student Misconduct',
+                    'Administrative Issues', 'Technical Support',
+                    'Financial Concerns', 'Guidance Counseling',
+                    'Health and Safety', 'Food Service',
+                    'Gender and Inclusivity', 'Transportation',
+                    'Campus Events', 'Environmental Concerns', 'General Feedback'
+                ] %}
+                {% for category in categories %}
+                <div class="col-md-6 mb-2">
+                    <i class="fas fa-arrow-right text-brand me-2"></i>{{ category }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Security note -->
+        <div class="alert alert-info">
+            <i class="fas fa-shield-alt me-2"></i>
+            <strong>Security &amp; Privacy:</strong> All complaints and personal information are handled with strict confidentiality and in accordance with university data protection policies.
+        </div>
+    </div>
+</div>
+{% endblock %}

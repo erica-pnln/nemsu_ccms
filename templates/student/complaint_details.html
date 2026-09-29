@@ -1,0 +1,503 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Details #{{ complaint.id }} - NEMSU CCMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.details-page {
+    background: #f8fafc;
+    min-height: 100vh;
+    padding: 20px 0;
+}
+
+.badge-rejected {
+    background-color: #f44336 !important;
+    color: #fff !important;
+}
+
+.card {
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    box-shadow: none;
+}
+
+.card-header {
+    border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.bg-primary { background: #3b82f6 !important; }
+.bg-info { background: #06b6d4 !important; }
+.bg-success { background: #10b981 !important; }
+.bg-warning { background: #f59e0b !important; }
+.bg-secondary { background: #64748b !important; }
+.bg-danger { background: #ef4444 !important; }
+
+.bg-warning.text-dark { color: white !important; }
+
+.btn-outline-primary { border-color: #3b82f6; color: #3b82f6; }
+.btn-outline-primary:hover { background: #3b82f6; border-color: #3b82f6; color: white; }
+
+.btn-outline-success { border-color: #10b981; color: #10b981; }
+.btn-outline-success:hover { background: #10b981; border-color: #10b981; color: white; }
+
+.btn-outline-info { border-color: #06b6d4; color: #06b6d4; }
+.btn-outline-info:hover { background: #06b6d4; border-color: #06b6d4; color: white; }
+
+.btn-outline-secondary { border-color: #64748b; color: #64748b; }
+.btn-outline-secondary:hover { background: #64748b; border-color: #64748b; color: white; }
+
+.btn-outline-danger { border-color: #ef4444; color: #ef4444; }
+.btn-outline-danger:hover { background: #ef4444; border-color: #ef4444; color: white; }
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid white;
+}
+
+.timeline-item.completed .timeline-marker {
+    background-color: #64748b !important;
+}
+
+.timeline-item:not(.completed) .timeline-marker {
+    background-color: #94a3b8 !important;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 20px;
+    bottom: -20px;
+    width: 2px;
+    background-color: #e2e8f0;
+}
+
+.border-primary {
+    border-color: #64748b !important;
+}
+
+.bg-light {
+    background-color: #f8fafc !important;
+}
+
+.alert-success {
+    background-color: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #475569;
+}
+
+.alert-info {
+    background-color: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #475569;
+}
+
+.shadow-sm {
+    box-shadow: none !important;
+}
+
+.btn-outline-primary:hover, .btn-outline-success:hover, .btn-outline-secondary:hover, .btn-outline-info:hover {
+    transform: none;
+    transition: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-ui-page details-page ccms-page">
+<div class="student-ui-container">
+    <div class="d-flex gap-2 mb-4">
+        <a href="{{ url_for('previous_reports') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to My Complaints
+        </a>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-home me-2"></i>Dashboard
+        </a>
+    </div>
+    <div class="text-center mb-4">
+        <h2 class="page-title"><i class="fas fa-file-alt me-2"></i>Complaint Details #{{ complaint.id }}</h2>
+    </div>
+
+    <div class="row">
+        <!-- Complaint Information -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="card-title mb-0">Complaint Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Complaint ID:</strong> #{{ complaint.id }}</p>
+                            <p><strong>Student Name:</strong> <em>{{ complaint.full_name }}</em></p>
+                            <p><strong>Student ID:</strong> {{ complaint.student_id }}</p>
+                            <p><strong>Student Email:</strong> {{ complaint.email }}</p>
+                            <p><strong>Category:</strong> <em>{{ complaint.category_name }}</em></p>
+                            <p><strong>Status:</strong>
+                                <span class="badge
+                                    {% if complaint.status == 'Pending' %}bg-warning
+                                    {% elif complaint.status == 'In Progress' %}bg-info
+                                    {% elif complaint.status == 'Solved' %}bg-success
+                                    {% elif complaint.status == 'Rejected' %}badge-rejected
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ complaint.status }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Date Submitted:</strong> {{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p><strong>Incident Date:</strong> {{ complaint.incident_date }}</p>
+                            <p><strong>Incident Time:</strong> {{ complaint.incident_time }}</p>
+                            <p><strong>Location:</strong> {{ complaint.location }}</p>
+                            {% if complaint.updated_at %}
+                            <p><strong>Last Updated:</strong> {{ complaint.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <p class="text-center"><strong>Description:</strong></p>
+                        <div class="border rounded p-3 bg-light border-primary" style="border-width: 2px; border-color: #0d6efd !important; background-color: #f8f9ff !important;">
+                            {{ complaint.description }}
+                        </div>
+                    </div>
+
+                    {% if complaint.photo_path %}
+                    <div class="mt-3 text-center">
+                        <p><strong>Attached Evidence:</strong></p>
+                        <img src="{{ url_for('static', filename='uploads/' + complaint.photo_path) }}"
+                             class="img-fluid rounded shadow-sm mx-auto d-block" style="max-height: 300px;"
+                             alt="Complaint evidence" 
+                             onerror="this.src='https://via.placeholder.com/400x300?text=Image+Not+Found'">
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Click to view full size
+                            </small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Admin Responses -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-comments me-2"></i>Admin Responses
+                        {% if responses %}
+                        <span class="badge bg-light text-info ms-2">{{ responses|length }}</span>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if responses %}
+                        {% for response in responses %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-0">{{ response.admin_name }}</h6>
+                                    <small class="text-muted">Administrator</small>
+                                </div>
+                                <small class="text-muted">{{ response.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                            <p class="mb-0">{{ response.response }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-comments display-1 text-muted mb-3"></i>
+                            <h5 class="text-muted">No Responses Yet</h5>
+                            <p class="text-muted">Administrator has not responded to this complaint yet.</p>
+                            <p class="text-muted">You will be notified when there's an update.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div class="col-lg-4 order-lg-1">
+            <!-- Status Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">Status Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item {% if complaint.status != 'Pending' %}completed{% endif %}">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6>Submitted</h6>
+                                <small>{{ complaint.created_at.strftime('%b %d, %Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if complaint.status == 'In Progress' or complaint.status == 'Solved' %}completed{% endif %}">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6>Under Review</h6>
+                                <small>Being processed by admin</small>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if complaint.status == 'Solved' %}completed{% endif %}">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6>Resolved</h6>
+                                <small>Complaint solved</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if complaint.status == 'Solved' %}
+                    <div class="mt-3 alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        This complaint has been marked as solved. Please provide feedback to help us improve.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('student_messages') }}" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-comment me-2"></i>Message Administrator
+                        </a>
+                        
+                        {% if complaint.status == 'Solved' %}
+                        <a href="{{ url_for('feedback') }}?complaint_id={{ complaint.id }}" 
+                           class="btn btn-outline-success text-start">
+                            <i class="fas fa-star me-2"></i>Provide Feedback
+                        </a>
+                        {% endif %}
+                        
+                        <button onclick="window.print()" class="btn btn-outline-secondary text-start">
+                            <i class="fas fa-print me-2"></i>Print Details
+                        </button>
+                        
+                        <button class="btn btn-outline-info text-start" onclick="shareComplaint()">
+                            <i class="fas fa-share-alt me-2"></i>Share Complaint
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaint Statistics -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">Complaint Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Submitted</span>
+                            <span class="badge bg-light text-dark">{{ complaint.created_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        {% if complaint.updated_at and complaint.updated_at != complaint.created_at %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Last Updated</span>
+                            <span class="badge bg-light text-dark">{{ complaint.updated_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Responses Received</span>
+                            <span class="badge bg-light text-dark">{{ responses|length }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Current Status</span>
+                            <span class="badge 
+                                {% if complaint.status == 'Pending' %}bg-warning
+                                {% elif complaint.status == 'In Progress' %}bg-info
+                                {% else %}bg-success{% endif %}">
+                                {{ complaint.status }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if complaint.status != 'Solved' %}
+                    <div class="mt-3 alert alert-info">
+                        <i class="fas fa-clock me-2"></i>
+                        Expected response time: 24-48 hours
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Help & Support -->
+            <div class="card mt-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-life-ring me-2"></i>Need Help?
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">If you need urgent assistance with this complaint:</p>
+                    <ul class="small mb-3">
+                        <li>Use the message feature above</li>
+                        <li>Visit Student Affairs office</li>
+                        <li>Call: (086) 123-4567 Ext. 222</li>
+                    </ul>
+                    <a href="{{ url_for('contact') }}" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="fas fa-phone-alt me-1"></i>Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid white;
+}
+
+.timeline-content {
+    padding-bottom: 10px;
+}
+
+.timeline-item.completed .timeline-marker {
+    background-color: #28a745 !important;
+}
+
+.timeline-item:not(.completed) .timeline-marker {
+    background-color: #6c757d !important;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 20px;
+    bottom: -20px;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.card {
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+.list-group-item {
+    border: none;
+    padding: 0.75rem 0;
+}
+
+.btn-outline-primary, .btn-outline-success, .btn-outline-secondary, .btn-outline-info {
+    border-width: 1px;
+    padding: 0.75rem 1rem;
+}
+
+.btn-outline-primary:hover, .btn-outline-success:hover, .btn-outline-secondary:hover, .btn-outline-info:hover {
+    transform: translateX(3px);
+    transition: all 0.2s ease;
+}
+</style>
+
+<div id="complaintData" 
+     data-id="{{ complaint.id }}" 
+     data-category="{{ complaint.category_name }}" 
+     data-status="{{ complaint.status }}" 
+     data-date="{{ complaint.created_at.strftime('%Y-%m-%d') }}" 
+     style="display:none;"></div>
+
+<script>
+function shareComplaint() {
+    const dataElement = document.getElementById('complaintData');
+    const complaintData = {
+        id: dataElement.getAttribute('data-id'),
+        category: dataElement.getAttribute('data-category'),
+        status: dataElement.getAttribute('data-status'),
+        date: dataElement.getAttribute('data-date')
+    };
+    
+    const shareText = `NEMSU Complaint #${complaintData.id} (${complaintData.category}) - Status: ${complaintData.status}`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: `Complaint #${complaintData.id}`,
+            text: shareText,
+            url: window.location.href
+        });
+    } else {
+        // Fallback: Copy to clipboard
+        navigator.clipboard.writeText(`${shareText}\n${window.location.href}`).then(() => {
+            alert('Complaint details copied to clipboard!');
+        });
+    }
+}
+
+// Expand image on click
+document.addEventListener('DOMContentLoaded', function() {
+    const complaintImage = document.querySelector('img[src*="uploads"]');
+    if (complaintImage) {
+        complaintImage.style.cursor = 'pointer';
+        complaintImage.addEventListener('click', function() {
+            const modal = document.createElement('div');
+            modal.className = 'modal fade show d-block';
+            modal.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            modal.style.zIndex = '1050';
+            modal.innerHTML = `
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content border-0">
+                        <div class="modal-header bg-dark text-white border-0">
+                            <h5 class="modal-title">Complaint Evidence</h5>
+                            <button type="button" class="btn-close btn-close-white" onclick="this.closest('.modal').remove()"></button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <img src="${this.src}" class="img-fluid w-100">
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            
+            // Close on click outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.remove();
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

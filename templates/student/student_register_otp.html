@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<style>
+.auth-page {
+    padding: 48px 16px;
+    background: #f8f9fb;
+    min-height: 80vh;
+}
+.auth-card {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.auth-head {
+    background: #0C447C;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.auth-head-icon {
+    width: 46px; height: 46px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    color: #EF9F27;
+    flex-shrink: 0;
+}
+.auth-head h1 { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.auth-head p  { font-size: 11px; color: rgba(255,255,255,.6); margin: 0; }
+.auth-body { padding: 28px 32px 32px; }
+.section-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #185FA5;
+    background: #E6F1FB;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    margin-top: 8px;
+}
+.auth-body .form-label { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.auth-body .form-control,
+.auth-body .form-select {
+    background: #f8f9fb;
+    border: 1px solid rgba(0,0,0,.1);
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 9px 12px;
+    color: #1a1a2e;
+}
+.auth-body .form-control:focus,
+.auth-body .form-select:focus {
+    border-color: #378ADD;
+    background: #fff;
+    box-shadow: none;
+}
+.auth-body .form-control[readonly] {
+    background: #f1f5f9;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+.auth-body .form-text { font-size: 11px; color: #6c757d; margin-top: 4px; }
+.auth-body .form-check-label { font-size: 13px; color: #6c757d; }
+.auth-body .form-check-input { margin-top: 3px; }
+.section-divider { height: 1px; background: rgba(0,0,0,.06); margin: 20px 0 16px; }
+.auth-links { text-align: center; margin-top: 20px; }
+.auth-links a { font-size: 13px; color: #185FA5; text-decoration: none; display: block; margin-bottom: 6px; }
+.auth-links .back-link { font-size: 12px; color: #9ca3af; }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-head">
+            <div class="auth-head-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div>
+                <h1>Create your account</h1>
+                <p>NEMSU Student Registration</p>
+            </div>
+        </div>
+        <div class="auth-body">
+            <form method="POST">
+
+                <span class="section-label">Personal info</span>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="full_name" class="form-label">Full name</label>
+                        <input type="text"
+                               class="form-control"
+                               id="full_name"
+                               name="full_name"
+                               autocomplete="name"
+                               autocapitalize="characters"
+                               spellcheck="false"
+                               required
+                               placeholder="JUAN MIGUEL DELA CRUZ">
+                        <div class="form-text">Automatically converted to uppercase</div>
+                        <div class="invalid-feedback">Full name must use capital letters only.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="student_id" class="form-label">Student ID</label>
+                        <input type="text" class="form-control" id="student_id" name="student_id"
+                               placeholder="e.g. 2024-00001" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username"
+                               placeholder="Choose a username" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email"
+                               class="form-control"
+                               id="email"
+                               name="email"
+                               value="{{ verified_email }}"
+                               readonly
+                               required>
+                        <div class="form-text">
+                            Verified NEMSU email ·
+                            <a href="{{ url_for('student_register_email') }}?change=1">Change</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <span class="section-label">Academic info</span>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="course" class="form-label">Course</label>
+                        <select class="form-select" id="course" name="course" required>
+                            <option value="" selected disabled>Select your course</option>
+                            <optgroup label="College of Teacher Education">
+                                <option value="BEED">Bachelor of Elementary Education (BEED)</option>
+                                <option value="BSED">Bachelor of Secondary Education (BSED)</option>
+                            </optgroup>
+                            <optgroup label="College of Business and Management">
+                                <option value="BSBA">Bachelor of Science in Business Administration (BSBA)</option>
+                                <option value="BSHM">Bachelor of Science in Hospitality Management (BSHM)</option>
+                            </optgroup>
+                            <optgroup label="College of Arts and Sciences & Information Technology">
+                                <option value="BSCS">Bachelor of Science in Computer Science (BSCS)</option>
+                                <option value="BS Biology">Bachelor of Science in Biology (BS Biology)</option>
+                            </optgroup>
+                            <optgroup label="College of Engineering">
+                                <option value="BSCE">Bachelor of Science in Civil Engineering (BSCE)</option>
+                                <option value="BSEE">Bachelor of Science in Electrical Engineering (BSEE)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="year_level" class="form-label">Year level</label>
+                        <select class="form-select" id="year_level" name="year_level" required>
+                            <option value="" selected disabled>Select year level</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <span class="section-label">Security</span>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Min. 8 characters" required>
+                        <div class="form-text">At least 8 characters</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label">Confirm password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                               placeholder="Re-enter your password" required>
+                        <div class="invalid-feedback">Passwords do not match.</div>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <div class="form-check mb-4">
+                    <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                    <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a> of NEMSU CCMS
+                    </label>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">Create account</button>
+                </div>
+            </form>
+
+            <div class="auth-links">
+                <a href="{{ url_for('student_login') }}">Already have an account? Sign in</a>
+                <a href="{{ url_for('index') }}" class="back-link">← Back to home</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:14px;overflow:hidden">
+            <div class="modal-header" style="background:#0C447C;border:none">
+                <h5 class="modal-title text-white">Terms and Conditions</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="fw-semibold mb-3">NEMSU CCMS — Student Agreement</p>
+                <p class="text-muted small mb-3">By registering, you agree to:</p>
+                <ul class="text-muted small" style="line-height:2">
+                    <li>Provide accurate and truthful information in all complaints</li>
+                    <li>Use the system responsibly and ethically</li>
+                    <li>Respect the privacy and rights of other users</li>
+                    <li>Not submit false or malicious complaints</li>
+                    <li>Follow university policies and guidelines</li>
+                </ul>
+                <p class="text-muted small mt-3 mb-0">Violation of these terms may result in account suspension or disciplinary action.</p>
+            </div>
+            <div class="modal-footer" style="border-top:1px solid rgba(0,0,0,.06)">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fullNameInput = document.getElementById('full_name');
+    function enforceUppercase() {
+        const v = fullNameInput.value.toUpperCase();
+        if (fullNameInput.value !== v) fullNameInput.value = v;
+        if (/[a-z]/.test(fullNameInput.value)) {
+            fullNameInput.setCustomValidity('Full name must use capital letters only.');
+            fullNameInput.classList.add('is-invalid');
+        } else {
+            fullNameInput.setCustomValidity('');
+            fullNameInput.classList.remove('is-invalid');
+            if (fullNameInput.value.trim()) fullNameInput.classList.add('is-valid');
+            else fullNameInput.classList.remove('is-valid');
+        }
+    }
+    fullNameInput.addEventListener('input', enforceUppercase);
+    fullNameInput.addEventListener('blur', enforceUppercase);
+
+    const pw = document.getElementById('password');
+    const cpw = document.getElementById('confirm_password');
+
+    function validateStrength() {
+        if (pw.value.length < 8) {
+            pw.setCustomValidity('Password must be at least 8 characters.');
+            pw.classList.add('is-invalid'); pw.classList.remove('is-valid');
+        } else {
+            pw.setCustomValidity('');
+            pw.classList.remove('is-invalid'); pw.classList.add('is-valid');
+        }
+        if (cpw.value) validateMatch();
+    }
+    function validateMatch() {
+        if (pw.value !== cpw.value) {
+            cpw.setCustomValidity('Passwords do not match.');
+            cpw.classList.add('is-invalid'); cpw.classList.remove('is-valid');
+        } else {
+            cpw.setCustomValidity('');
+            cpw.classList.remove('is-invalid');
+            if (cpw.value) cpw.classList.add('is-valid');
+        }
+    }
+    pw.addEventListener('input', validateStrength);
+    cpw.addEventListener('input', validateMatch);
+</script>
+{% endblock %}

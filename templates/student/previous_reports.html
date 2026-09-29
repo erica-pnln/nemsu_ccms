@@ -1,0 +1,948 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}My Complaints - NEMSU CCMS{% endblock %}
+
+
+
+{% block extra_css %}
+
+<style>
+
+.reports-page {
+
+    background: #f8fafc;
+
+    min-height: 100vh;
+
+    padding: 20px 0;
+
+}
+
+
+
+.reports-container {
+
+    max-width: 1200px;
+
+    margin: 0 auto;
+
+    padding: 0 20px;
+
+}
+
+
+
+.reports-header {
+
+    background: rgba(255, 255, 255, 0.95);
+
+    backdrop-filter: blur(10px);
+
+    border-radius: 16px 16px 0 0;
+
+    padding: 20px 30px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+
+}
+
+
+
+.reports-header-title {
+
+    font-size: 24px;
+
+    font-weight: 700;
+
+    color: #2d3748;
+
+    margin: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+
+.reports-header-subtitle {
+
+    color: #718096;
+
+    font-size: 14px;
+
+    margin: 4px 0 0 0;
+
+}
+
+
+
+.reports-back-btn {
+
+    background: rgba(255, 255, 255, 0.9);
+
+    border: none;
+
+    padding: 10px 20px;
+
+    border-radius: 12px;
+
+    color: #3b82f6;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    transition: all 0.3s ease;
+
+}
+
+
+
+.reports-back-btn:hover {
+
+    background: rgba(255, 255, 255, 1);
+
+    transform: translateY(-2px);
+
+    color: #3b82f6;
+
+}
+
+
+
+.reports-main-content {
+
+    background: rgba(255, 255, 255, 0.95);
+
+    backdrop-filter: blur(10px);
+
+    border-radius: 0 0 16px 16px;
+
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+
+    overflow: hidden;
+
+}
+
+
+
+.stats-card-modern {
+
+    background: rgba(255, 255, 255, 0.9);
+
+    backdrop-filter: blur(10px);
+
+    border-radius: 16px;
+
+    padding: 20px;
+
+    text-align: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    transition: transform 0.3s ease;
+
+}
+
+
+
+.stats-card-modern:hover {
+
+    transform: translateY(-5px);
+
+}
+
+
+
+.stats-card-modern h4 {
+
+    font-size: 32px;
+
+    font-weight: 700;
+
+    margin: 0;
+
+}
+
+
+
+.stats-card-modern p {
+
+    margin: 8px 0 0 0;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+}
+
+
+
+.stats-total { color: #3b82f6; }
+
+.stats-pending { color: #f59e0b; }
+
+.stats-progress { color: #06b6d4; }
+
+.stats-solved { color: #10b981; }
+
+
+
+.complaints-table-modern {
+
+    background: rgba(255, 255, 255, 0.95);
+
+    backdrop-filter: blur(10px);
+
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+}
+
+
+
+.table-modern {
+
+    margin: 0;
+
+}
+
+
+
+.table-modern thead th {
+
+    background: #64748b;
+
+    color: white;
+
+    font-weight: 600;
+
+    border: none;
+
+    padding: 16px 12px;
+
+    font-size: 14px;
+
+}
+
+
+
+.table-modern tbody tr {
+
+    transition: background-color 0.2s ease;
+
+}
+
+
+
+.table-modern tbody tr:hover {
+
+    background-color: rgba(59, 130, 246, 0.05);
+
+}
+
+
+
+.table-modern tbody td {
+
+    padding: 16px 12px;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+
+}
+
+
+
+.badge-modern {
+
+    padding: 6px 12px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    border: none;
+
+}
+
+
+
+.badge-pending { background: #f59e0b; color: white; }
+
+.badge-progress { background: #3b82f6; color: white; }
+
+.badge-solved { background: #10b981; color: white; }
+
+.badge-rejected { background: #ef4444; color: white; }
+
+
+
+.action-btn-modern {
+
+    padding: 8px 12px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    transition: all 0.2s ease;
+
+    border: 1px solid;
+
+}
+
+
+
+.action-btn-modern:hover {
+
+    transform: translateY(-2px);
+
+}
+
+
+
+.btn-view-modern {
+
+    background: #3b82f6;
+
+    color: white;
+
+    border-color: #3b82f6;
+
+}
+
+
+
+.btn-view-modern:hover {
+
+    background: #2563eb;
+
+    color: white;
+
+}
+
+
+
+.btn-feedback-modern {
+
+    background: #10b981;
+
+    color: white;
+
+    border-color: #10b981;
+
+}
+
+
+
+.btn-feedback-modern:hover {
+
+    background: #059669;
+
+    color: white;
+
+}
+
+
+
+.empty-state-modern {
+
+    text-align: center;
+
+    padding: 80px 20px;
+
+    color: #94a3b8;
+
+}
+
+
+
+.empty-state-modern i {
+
+    font-size: 64px;
+
+    margin-bottom: 20px;
+
+    opacity: 0.5;
+
+}
+
+
+
+.empty-state-modern h4 {
+
+    font-size: 20px;
+
+    font-weight: 600;
+
+    margin-bottom: 12px;
+
+    color: #64748b;
+
+}
+
+
+
+.empty-state-modern p {
+
+    font-size: 16px;
+
+    margin: 0 0 24px 0;
+
+}
+
+
+
+.quick-actions-card {
+
+    background: rgba(255, 255, 255, 0.95);
+
+    backdrop-filter: blur(10px);
+
+    border-radius: 16px;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+}
+
+
+
+.quick-action-btn {
+
+    background: #3b82f6;
+
+    color: white;
+
+    border: 1px solid #3b82f6;
+
+    padding: 12px 20px;
+
+    border-radius: 12px;
+
+    font-weight: 500;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    transition: all 0.2s ease;
+
+}
+
+
+
+.quick-action-btn:hover {
+
+    background: #2563eb;
+
+    color: white;
+
+    transform: translateY(-2px);
+
+}
+
+
+
+.badge-rejected {
+
+    background-color: #dc3545 !important;
+
+    color: #fff !important;
+
+}
+
+.summary-pill {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+}
+
+.summary-label,
+.summary-value {
+    white-space: nowrap;
+}
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="reports-page ccms-page">
+    
+
+    <div class="reports-container">
+
+
+
+        <!-- Header -->
+         
+
+        <div class="reports-header sticky-top">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+
+            </div>
+
+        </div>
+        
+        
+
+        <!-- Main Content -->
+
+        <div class="reports-main-content p-4">
+            <div class="page-title text-center">MY COMPLAINT HISTORY</div>
+
+            <!-- Mobile Summary Only -->
+            <div class="feedback-history-summary d-block d-md-none mb-4">
+                <div class="summary-card bg-white border rounded-4 shadow-sm p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="fw-semibold">Complaint Summary</div>
+                    </div>
+                    <div class="d-flex gap-2 overflow-auto">
+                        <div class="summary-pill bg-primary text-white px-3 py-2 rounded-pill d-flex align-items-center justify-content-between">
+                            <span class="summary-label small opacity-75 me-2">Total</span>
+                            <span class="summary-value fw-bold">{{ complaints|length }}</span>
+                        </div>
+                        <div class="summary-pill bg-warning text-dark px-3 py-2 rounded-pill d-flex align-items-center justify-content-between">
+                            <span class="summary-label small opacity-75 me-2">Pending</span>
+                            <span class="summary-value fw-bold">{{ complaints|selectattr('status', 'equalto', 'Pending')|list|length }}</span>
+                        </div>
+                        <div class="summary-pill bg-info text-white px-3 py-2 rounded-pill d-flex align-items-center justify-content-between">
+                            <span class="summary-label small opacity-75 me-2">In Progress</span>
+                            <span class="summary-value fw-bold">{{ complaints|selectattr('status', 'equalto', 'In Progress')|list|length }}</span>
+                        </div>
+                        <div class="summary-pill bg-success text-white px-3 py-2 rounded-pill d-flex align-items-center justify-content-between">
+                            <span class="summary-label small opacity-75 me-2">Solved</span>
+                            <span class="summary-value fw-bold">{{ complaints|selectattr('status', 'equalto', 'Solved')|list|length }}</span>
+                        </div>
+                        <div class="summary-pill bg-danger text-white px-3 py-2 rounded-pill d-flex align-items-center justify-content-between">
+                            <span class="summary-label small opacity-75 me-2">Rejected</span>
+                            <span class="summary-value fw-bold">{{ complaints|selectattr('status', 'equalto', 'Rejected')|list|length }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+
+            <div class="row d-none d-md-flex row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
+                
+
+                <div class="col">
+
+                    <div class="stat-card-modern blue-shade-1">
+
+                        <div class="stat-icon">
+
+                            <i class="fas fa-file-alt"></i>
+
+                        </div>
+
+                        <div class="stat-number">{{ complaints|length }}</div>
+
+                        <div class="stat-label">Total Complaints</div>
+
+                    </div>
+
+                </div>
+
+                <div class="col">
+
+                    <div class="stat-card-modern blue-shade-2">
+
+                        <div class="stat-icon">
+
+                            <i class="fas fa-clock"></i>
+
+                        </div>
+
+                        <div class="stat-number">{{ complaints|selectattr('status', 'equalto', 'Pending')|list|length }}</div>
+
+                        <div class="stat-label" style="color: #f59e0b;">Pending</div>
+
+                    </div>
+
+                </div>
+
+                <div class="col">
+
+                    <div class="stat-card-modern blue-shade-3">
+
+                        <div class="stat-icon">
+
+                            <i class="fas fa-spinner"></i>
+
+                        </div>
+
+                        <div class="stat-number">{{ complaints|selectattr('status', 'equalto', 'In Progress')|list|length }}</div>
+
+                        <div class="stat-label" style="color: #0ea5e9;">In Progress</div>
+
+                    </div>
+
+                </div>
+
+                <div class="col">
+
+                    <div class="stat-card-modern blue-shade-4">
+
+                        <div class="stat-icon">
+
+                            <i class="fas fa-check-circle"></i>
+
+                        </div>
+
+                        <div class="stat-number">{{ complaints|selectattr('status', 'equalto', 'Solved')|list|length }}</div>
+
+                        <div class="stat-label" style="color: #16a34a;">Solved</div>
+
+                    </div>
+
+                </div>
+
+                <div class="col">
+
+                    <div class="stat-card-modern blue-shade-5">
+
+                        <div class="stat-icon">
+
+                            <i class="fas fa-times-circle"></i>
+
+                        </div>
+
+                        <div class="stat-number">{{ complaints|selectattr('status', 'equalto', 'Rejected')|list|length }}</div>
+
+                        <div class="stat-label" style="color: #ef4444;">Rejected</div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            
+
+
+
+            <div class="card-body">
+
+                {% if complaints %}
+
+                <div class="complaints-table-modern">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-modern">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Complaint ID</th>
+
+                                    <th>Category</th>
+
+                                    <th>Date Submitted</th>
+
+                                    <th>Status</th>
+
+                                    <th>Last Updated</th>
+
+                                    <th>Actions</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for complaint in complaints %}
+
+                                <tr class="clickable-row" data-url="{{ url_for('complaint_details', complaint_id=complaint.id) }}">
+
+                                    <td><strong>#{{ complaint.id }}</strong></td>
+
+                                    <td>{{ complaint.category }}</td>
+
+                                    <td>{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
+
+                                    <td>
+
+                                        <span class="badge-modern
+
+                                            {% if complaint.status == 'Pending' %}badge-pending
+
+                                            {% elif complaint.status == 'In Progress' %}badge-progress
+
+                                            {% elif complaint.status == 'Solved' %}badge-solved
+
+                                            {% elif complaint.status == 'Rejected' %}badge-rejected
+
+                                            {% else %}bg-secondary{% endif %}">
+
+                                            {{ complaint.status }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
+
+                                    <td class="action-cell">
+
+                                        <div class="d-flex gap-1" onclick="event.stopPropagation()">
+
+                                            <a href="{{ url_for('complaint_details', complaint_id=complaint.id) }}"
+
+                                               class="action-btn-modern btn-view-modern" title="View Details">
+
+                                                <i class="fas fa-eye"></i>
+
+                                            </a>
+
+                                            {% if complaint.status == 'Solved' %}
+
+                                            <a href="{{ url_for('feedback') }}?complaint_id={{ complaint.id }}"
+
+                                               class="action-btn-modern btn-feedback-modern" title="Give Feedback">
+
+                                                <i class="fas fa-star"></i>
+
+                                            </a>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-state-modern">
+
+                    <i class="fas fa-inbox"></i>
+
+                    <h4>No Complaints Found</h4>
+
+                    <p>You haven't submitted any complaints yet.</p>
+
+                    <a href="{{ url_for('report_complaint') }}" class="quick-action-btn">
+
+                        <i class="fas fa-plus"></i>Submit Your First Complaint
+
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Quick Actions -->
+
+        <div class="quick-actions-card mt-4 p-4">
+
+            <h5 class="mb-3"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <a href="{{ url_for('report_complaint') }}" class="btn btn-outline-primary w-100">
+
+                        <i class="fas fa-plus-circle me-2"></i>New Complaint
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <a href="{{ url_for('student_messages') }}" class="btn btn-outline-info w-100">
+
+                        <i class="fas fa-envelope me-2"></i>Contact Admin
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <button onclick="window.print()" class="btn btn-outline-secondary w-100">
+
+                        <i class="fas fa-print me-2"></i>Print History
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<style>
+
+.table th {
+
+    background-color: #f8f9fa;
+
+    border-bottom: 2px solid #dee2e6;
+
+}
+
+
+
+.badge {
+
+    font-weight: 500;
+
+    padding: 0.5em 0.8em;
+
+}
+
+
+
+.btn-group-sm .btn {
+
+    padding: 0.25rem 0.5rem;
+
+}
+
+
+
+.clickable-row {
+
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+
+}
+
+
+
+.clickable-row:hover {
+
+    background-color: rgba(13, 110, 253, 0.05) !important;
+
+}
+
+
+
+.action-cell {
+
+    position: relative;
+
+}
+
+
+
+.action-cell .btn-group {
+
+    position: relative;
+
+    z-index: 10;
+
+}
+
+</style>
+
+
+
+<script>
+
+// Make complaint rows clickable
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const clickableRows = document.querySelectorAll('.clickable-row');
+
+
+
+    clickableRows.forEach(row => {
+
+        row.addEventListener('click', function(e) {
+
+            // Don't navigate if clicking on action buttons
+
+            if (!e.target.closest('.action-cell')) {
+
+                const url = this.getAttribute('data-url');
+
+                if (url) {
+
+                    window.location.href = url;
+
+                }
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
+

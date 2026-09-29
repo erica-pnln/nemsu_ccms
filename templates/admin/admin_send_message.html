@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Send Message - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 ccms-page">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-paper-plane me-2"></i>Send Message to Student
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form id="admin-send-form" method="POST">
+                        <div class="mb-3">
+                            <label for="student_id" class="form-label fw-bold text-dark">Select Student</label>
+                            <select class="form-select border-2 border-primary" id="student_id" name="student_id" required>
+                                <option value="">Choose a student...</option>
+                                {% for student in students %}
+                                {% set selected = '' %}
+                                {% if request.args.get('student_id') %}
+                                    {% if request.args.get('student_id') == student.id|string %}
+                                        {% set selected = 'selected' %}
+                                    {% endif %}
+                                {% endif %}
+                                <option value="{{ student.id }}" {{ selected }}>
+                                    {{ student.full_name }} ({{ student.student_id }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text text-muted">You can select a specific student or send to all students.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label fw-bold text-dark">Message</label>
+                            <textarea class="form-control border-2 border-primary" id="message" name="message" rows="6"
+                                      placeholder="Type your message here... Be clear and professional in your communication."
+                                      required maxlength="1000"></textarea>
+                            <div class="form-text text-muted">
+                                Maximum 1000 characters. This message will be sent directly to the student's inbox.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input border-2" type="checkbox" id="urgent" name="urgent">
+                                <label class="form-check-label fw-medium text-dark" for="urgent">
+                                    <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                                    Mark as urgent
+                                </label>
+                            </div>
+                            <div class="form-text text-muted">
+                                Urgent messages will be highlighted for the student.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input border-2" type="checkbox" id="broadcast" name="broadcast">
+                                <label class="form-check-label fw-medium text-dark" for="broadcast">
+                                    <i class="fas fa-bullhorn text-info me-1"></i>
+                                    Send to all students (Broadcast)
+                                </label>
+                            </div>
+                            <div class="form-text text-muted">
+                                If checked, this message will be sent to all registered students.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn text-white fw-bold" data-no-loading="1" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none;">
+                                <i class="fas fa-paper-plane me-2"></i>Send Message
+                            </button>
+                            <a href="{{ url_for('admin_messages') }}" class="btn btn-outline-primary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                    <script>
+                    document.getElementById('admin-send-form').addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        const btn = this.querySelector('button[type="submit"]');
+                        const studentId = document.getElementById('student_id').value;
+                        const message = document.getElementById('message').value.trim();
+                        const broadcast = document.getElementById('broadcast').checked;
+                        const urgent = document.getElementById('urgent').checked;
+
+                        if (!message) { alert('Please enter a message'); return; }
+
+                        btn.disabled = true;
+                        const originalHtml = btn.innerHTML;
+                        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+                        const fd = new FormData();
+                        if (!broadcast) fd.append('student_id', studentId);
+                        fd.append('message', message);
+                        if (broadcast) fd.append('broadcast', '1');
+                        if (urgent) fd.append('urgent', '1');
+
+                        fetch('{{ url_for("admin_send_message_to_student") }}', { method: 'POST', body: fd })
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.success) {
+                                alert(typeof data.message === 'string' ? data.message : 'Message sent');
+                                document.getElementById('message').value = '';
+                                document.getElementById('broadcast').checked = false;
+                                document.getElementById('urgent').checked = false;
+                            } else {
+                                alert(data.message || 'Failed to send message');
+                            }
+                        })
+                        .catch(err => { console.error(err); alert('Failed to send message'); })
+                        .finally(() => { btn.disabled = false; btn.innerHTML = originalHtml; });
+                    });
+                    </script>
+                </div>
+            </div>
+
+            <!-- Message Guidelines -->
+            <div class="card mt-4 border-primary">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Message Guidelines
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary fw-bold"><i class="fas fa-thumbs-up text-success me-2"></i>Best Practices:</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Be clear and concise</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Use professional language</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Provide specific details</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Include relevant complaint IDs</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary fw-bold"><i class="fas fa-thumbs-down text-danger me-2"></i>Avoid:</h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-times text-danger me-2"></i> Vague or unclear messages</li>
+                                <li class="mb-2"><i class="fas fa-times text-danger me-2"></i> Informal language</li>
+                                <li class="mb-2"><i class="fas fa-times text-danger me-2"></i> Personal opinions</li>
+                                <li class="mb-2"><i class="fas fa-times text-danger me-2"></i> Overusing urgent markers</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('broadcast').addEventListener('change', function() {
+    const studentSelect = document.getElementById('student_id');
+    if (this.checked) {
+        studentSelect.disabled = true;
+        studentSelect.value = '';
+    } else {
+        studentSelect.disabled = false;
+    }
+});
+
+// Apply initial state on load in case the checkbox is pre-checked
+document.addEventListener('DOMContentLoaded', function() {
+    const broadcastCheckbox = document.getElementById('broadcast');
+    const studentSelect = document.getElementById('student_id');
+    if (broadcastCheckbox && broadcastCheckbox.checked) {
+        studentSelect.disabled = true;
+        studentSelect.value = '';
+    }
+});
+
+// Initialize character counter
+document.addEventListener('DOMContentLoaded', function() {
+    const messageField = document.getElementById('message');
+    const counter = document.createElement('div');
+    counter.id = 'charCounter';
+    counter.className = 'form-text text-end fw-medium text-muted';
+    messageField.parentNode.appendChild(counter);
+
+    updateCharCounter();
+
+    messageField.addEventListener('input', updateCharCounter);
+
+    function updateCharCounter() {
+        const maxLength = 1000;
+        const currentLength = messageField.value.length;
+        counter.textContent = `${currentLength}/${maxLength} characters`;
+
+        if (currentLength > maxLength * 0.8) {
+            counter.classList.remove('text-muted');
+            counter.classList.add('text-warning', 'fw-bold');
+        } else {
+            counter.classList.remove('text-warning', 'fw-bold');
+            counter.classList.add('text-muted');
+        }
+
+        if (currentLength > maxLength) {
+            messageField.value = messageField.value.substring(0, maxLength);
+            updateCharCounter();
+        }
+    }
+});
+</script>
+
+<style>
+.card {
+    box-shadow: 0 4px 6px rgba(37, 99, 235, 0.1);
+    border: 1px solid #e5e7eb;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    transition: all 0.2s ease;
+}
+
+.card-header {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+</style>
+{% endblock %}

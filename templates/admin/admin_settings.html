@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 ccms-page">
+    <div class="d-flex align-items-center mb-4">
+        <h2><i class="fas fa-cogs me-2"></i>System Settings</h2>
+    </div>
+
+    <!-- Academic Calendar Management -->
+    <div class="card mb-4 border-primary">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>Academic Calendar Settings
+            </h5>
+            {% if active_period %}
+            <span class="badge bg-light text-primary">
+                Active: {{ active_period.academic_year }} &middot; {{ active_period.semester }}
+            </span>
+            {% else %}
+            <span class="badge bg-warning text-dark">No active term set</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <p class="text-muted small mb-3">
+                Configure academic years, semesters, and enrollment/update windows. The system uses the
+                <strong>active term</strong> to automate student profile-confirmation prompts and report segmentation.
+            </p>
+
+            <!-- Add new period -->
+            <form method="POST" action="{{ url_for('admin_academic_calendar_add') }}" class="row g-3 mb-4 border-bottom pb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Academic Year</label>
+                    <input type="text" class="form-control" name="academic_year" placeholder="e.g. 2025-2026" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Semester / Term</label>
+                    <select class="form-select" name="semester" required>
+                        <option value="1st Semester">1st Semester</option>
+                        <option value="2nd Semester">2nd Semester</option>
+                        <option value="Summer">Summer</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Semester Start</label>
+                    <input type="date" class="form-control" name="semester_start" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Semester End</label>
+                    <input type="date" class="form-control" name="semester_end" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Update Window Start</label>
+                    <input type="date" class="form-control" name="update_window_start">
+                    <div class="form-text">Students can update their course/year level starting this date.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Update Window End</label>
+                    <input type="date" class="form-control" name="update_window_end">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="make_active" name="make_active">
+                        <label class="form-check-label" for="make_active">
+                            Set as Current Active Term
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus me-1"></i>Add Academic Period
+                    </button>
+                </div>
+            </form>
+
+            <!-- Existing periods -->
+            {% if academic_periods %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Academic Year</th>
+                            <th>Semester</th>
+                            <th>Semester Dates</th>
+                            <th>Update Window</th>
+                            <th>Status</th>
+                            <th>Notifications</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in academic_periods %}
+                        <tr>
+                            <td class="fw-semibold">{{ p.academic_year }}</td>
+                            <td>{{ p.semester }}</td>
+                            <td>
+                                <small>{{ p.semester_start }} &rarr; {{ p.semester_end }}</small>
+                            </td>
+                            <td>
+                                {% if p.update_window_start and p.update_window_end %}
+                                <small>{{ p.update_window_start }} &rarr; {{ p.update_window_end }}</small>
+                                {% else %}
+                                <small class="text-muted">Not set</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Archived</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.notifications_enabled %}
+                                <span class="badge bg-info text-dark">Enabled</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Disabled</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    {% if not p.is_active %}
+                                    <form method="POST" action="{{ url_for('admin_academic_calendar_activate', period_id=p.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-success" title="Set as Active Term">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <form method="POST" action="{{ url_for('admin_academic_calendar_archive', period_id=p.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-secondary" title="Archive Period">
+                                            <i class="fas fa-box-archive"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('admin_academic_calendar_toggle_notifications', period_id=p.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-warning" title="Toggle Notifications">
+                                            <i class="fas fa-bell{% if not p.notifications_enabled %}-slash{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin_academic_calendar_notify_now', period_id=p.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-primary" title="Manually Trigger Update Notification">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-outline-dark" title="Edit"
+                                            data-bs-toggle="modal" data-bs-target="#editPeriodModal{{ p.id }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Edit Modal -->
+                        <div class="modal fade" id="editPeriodModal{{ p.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="POST" action="{{ url_for('admin_academic_calendar_edit', period_id=p.id) }}">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Edit Academic Period</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">Academic Year</label>
+                                                <input type="text" class="form-control" name="academic_year" value="{{ p.academic_year }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Semester / Term</label>
+                                                <select class="form-select" name="semester" required>
+                                                    {% for opt in ['1st Semester', '2nd Semester', 'Summer'] %}
+                                                    <option value="{{ opt }}" {% if p.semester == opt %}selected{% endif %}>{{ opt }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Semester Start</label>
+                                                    <input type="date" class="form-control" name="semester_start" value="{{ p.semester_start }}" required>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Semester End</label>
+                                                    <input type="date" class="form-control" name="semester_end" value="{{ p.semester_end }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Update Window Start</label>
+                                                    <input type="date" class="form-control" name="update_window_start" value="{{ p.update_window_start or '' }}">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Update Window End</label>
+                                                    <input type="date" class="form-control" name="update_window_end" value="{{ p.update_window_end or '' }}">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-calendar-times fa-2x mb-2"></i>
+                <p class="mb-0">No academic periods configured yet. Add one above to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Settings Cards -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bell me-2"></i>Notification Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="email-notifications" checked>
+                        <label class="form-check-label" for="email-notifications">
+                            Email Notifications
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="message-notifications" checked>
+                        <label class="form-check-label" for="message-notifications">
+                            New Message Alerts
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="complaint-notifications" checked>
+                        <label class="form-check-label" for="complaint-notifications">
+                            New Complaint Alerts
+                        </label>
+                    </div>
+                    <button class="btn btn-primary w-100">Save Notifications</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user-shield me-2"></i>Account Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="admin-name" class="form-label">Admin Name</label>
+                        <input type="text" class="form-control" id="admin-name" value="{{ session.full_name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin-email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="admin-email" value="admin@nemsu.edu.ph">
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin-password" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="admin-password" placeholder="Leave blank to keep current">
+                    </div>
+                    <button class="btn btn-success w-100">Update Account</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-sliders-h me-2"></i>System Preferences
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="response-time" class="form-label">Max Response Time (hours)</label>
+                        <input type="number" class="form-control" id="response-time" value="24" min="1" max="72">
+                    </div>
+                    <div class="mb-3">
+                        <label for="auto-archive" class="form-label">Auto-archive Solved Complaints (days)</label>
+                        <input type="number" class="form-control" id="auto-archive" value="30" min="7" max="365">
+                    </div>
+                    <div class="mb-3">
+                        <label for="message-retention" class="form-label">Message Retention (days)</label>
+                        <input type="number" class="form-control" id="message-retention" value="90" min="30" max="365">
+                    </div>
+                    <button class="btn btn-info w-100">Save Preferences</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="card mt-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-info-circle me-2"></i>System Information
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <th>System Version</th>
+                                <td>NEMSU CCMS v2.0</td>
+                            </tr>
+                            <tr>
+                                <th>Last Updated</th>
+                                <td>December 14, 2024</td>
+                            </tr>
+                            <tr>
+                                <th>Database Version</th>
+                                <td>MySQL 8.0</td>
+                            </tr>
+                            <tr>
+                                <th>Server Status</th>
+                                <td><span class="badge bg-success">Online</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <th>Total Students</th>
+                                <td>{{ total_students or 0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>Total Complaints</th>
+                                <td>{{ total_complaints or 0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>System Uptime</th>
+                                <td>99.8%</td>
+                            </tr>
+                            <tr>
+                                <th>Last Backup</th>
+                                <td>Today, 02:00 AM</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance -->
+    <div class="card mt-4 border-warning">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-tools me-2"></i>System Maintenance
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-database me-2"></i>Optimize Database
+                        </button>
+                        <button class="btn btn-outline-success">
+                            <i class="fas fa-redo me-2"></i>Clear Cache
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-info">
+                            <i class="fas fa-file-export me-2"></i>Export Data
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="fas fa-file-import me-2"></i>Import Data
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-warning">
+                            <i class="fas fa-history me-2"></i>View Logs
+                        </button>
+                        <button class="btn btn-outline-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Emergency Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.card.border-primary {
+    border-width: 2px;
+}
+
+.card.border-success {
+    border-width: 2px;
+}
+
+.card.border-info {
+    border-width: 2px;
+}
+
+.card.border-warning {
+    border-width: 2px;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.btn {
+    border-radius: 0.5rem;
+}
+
+.table th {
+    font-weight: 600;
+    width: 40%;
+}
+
+.badge {
+    font-weight: 500;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save settings functionality
+    const saveButtons = document.querySelectorAll('.btn-primary, .btn-success, .btn-info');
+    saveButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const card = this.closest('.card');
+            const cardTitle = card.querySelector('.card-title').textContent.trim();
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show mt-3';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                ${cardTitle} saved successfully!
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            card.appendChild(alert);
+            
+            // Auto-dismiss after 3 seconds
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 3000);
+        });
+    });
+
+    // Maintenance buttons
+    const maintenanceButtons = document.querySelectorAll('.btn-outline-primary, .btn-outline-success, .btn-outline-info, .btn-outline-warning, .btn-outline-danger');
+    maintenanceButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const buttonText = this.textContent.trim();
+            
+            // Show confirmation for dangerous actions
+            if (this.classList.contains('btn-outline-danger')) {
+                if (!confirm('Are you sure you want to perform an emergency reset? This action cannot be undone.')) {
+                    return;
+                }
+            }
+            
+            // Perform action immediately without showing a "Processing..." spinner
+            // Show success message immediately
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-info alert-dismissible fade show mt-3';
+            alert.innerHTML = `
+                <i class="fas fa-info-circle me-2"></i>
+                ${buttonText} completed successfully!
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            this.closest('.col-md-4').appendChild(alert);
+
+            // Auto-dismiss after 3 seconds
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 3000);
+        });
+    });
+});
+</script>
+{% endblock %}

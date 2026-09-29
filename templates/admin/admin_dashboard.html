@@ -1,0 +1,577 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="web-app-container ccms-page" data-unread-messages="{{ unread_messages }}">
+    <!-- Modern Web App Dashboard -->
+    <div class="container-fluid p-4">
+        <div class="notification-bell-wrapper">
+            <button id="notificationBell" class="notification-bell-btn {% if notification_total > 0 %}has-unread{% endif %}" type="button" aria-label="Notifications">
+                <i class="fas fa-bell"></i>
+                {% if notification_total > 0 %}
+                <span id="notificationBadge" class="notification-badge">{{ notification_total if notification_total <= 9 else '9+' }}</span>
+                {% endif %}
+            </button>
+            <div id="notificationPanel" class="notification-panel">
+                {% if notification_items %}
+                    {% for item in notification_items %}
+                    <a
+                        href="{{ item.url }}"
+                        class="notification-item {% if item.unread %}unread{% endif %}"
+                        data-kind="{{ item.kind }}"
+                    >
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="notif-icon-wrap
+                                {% if item.kind == 'messages' %}notif-icon-msg
+                                {% elif item.kind == 'pending_complaints' %}notif-icon-complaint
+                                {% elif item.kind == 'feedback_items' %}notif-icon-feedback
+                                {% else %}notif-icon-default{% endif %}">
+                                {% if item.kind == 'messages' %}
+                                <i class="fas fa-envelope"></i>
+                                {% elif item.kind == 'pending_complaints' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                                {% elif item.kind == 'feedback_items' %}
+                                <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="fas fa-bell"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold" style="font-size:0.88rem;">{{ item.message }}</div>
+                                <div class="notification-time">{{ item.time_text }}</div>
+                            </div>
+                            <span class="badge bg-danger rounded-pill align-self-start" style="font-size:0.72rem;">{{ item.count if item.count <= 9 else '9+' }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="notification-item text-center py-4">
+                        <i class="fas fa-check-circle text-success mb-2" style="font-size:1.5rem;display:block;"></i>
+                        <div class="fw-semibold">No new notifications</div>
+                        <div class="notification-time">You're all caught up.</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <!-- University Header Section -->
+                <div class="university-header-section text-center mb-4 reveal-on-scroll" style="background: linear-gradient(135deg, #0C447C 0%, #2563EB 100%) !important; border: none !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08) !important;">
+                    <h1 class="university-title" data-typing="NORTH EASTERN MINDANAO STATE UNIVERSITY" data-typing-speed="55" style="color: #ffffff !important;">NORTH EASTERN MINDANAO STATE UNIVERSITY</h1>
+                    <h1 class="system-title" data-typing="Complaint and Concern Management System" data-typing-speed="65" data-typing-delay="3200" style="color: #ffffff !important;">Complaint and Concern Management System</h1>
+                    <p class="university-motto reveal-on-scroll" style="color: rgba(255,255,255,0.85) !important;"><br>Your Voice, Our Action as part of NEMSU. You Matter!</p>
+                </div>
+
+                <!-- Modern Statistics Cards -->
+                <div class="stat-cards-container">
+                    <div class="stat-card-modern blue-shade-1">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-number">{{ total_complaints }}</div>
+                        <div class="stat-label">Total Complaints</div>
+                    </div>
+                    <div class="stat-card-modern blue-shade-2">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-number">{{ pending_complaints }}</div>
+                        <div class="stat-label" style="color: #f59e0b;">Pending</div>
+                    </div>
+                    <div class="stat-card-modern blue-shade-3">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number">{{ solved_complaints }}</div>
+                        <div class="stat-label" style="color: #16a34a;">Solved</div>
+                    </div>
+                    <div class="stat-card-modern blue-shade-4">
+                        <div class="stat-icon">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                        <div class="stat-number">{{ in_progress_complaints }}</div>
+                        <div class="stat-label" style="color: #0ea5e9;">In Progress</div>
+                    </div>
+                </div>
+
+                <!-- Additional Stats Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="stat-card-modern blue-shade-5">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-number">{{ total_students }}</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="stat-card-modern blue-shade-6">
+                            <div class="stat-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="stat-number">{{ unread_messages }}</div>
+                            <div class="stat-label">Unread Messages</div>
+                            {% if unread_messages > 0 %}
+                            <div class="text-danger small mt-1">Action needed</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="stat-card-modern blue-shade-7">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div class="stat-number">{{ today_complaints }}</div>
+                            <div class="stat-label">Today's Complaints</div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-lg-6 col-md-6">
+                        <div class="stat-card-modern blue-shade-8">
+                            <div class="stat-icon">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="stat-number">{{ rejected_complaints }}</div>
+                            <div class="stat-label" style="color: #ef4444;">Rejected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Complaints Section -->
+                <div class="card-modern">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-history me-2"></i>Recent Complaints
+                        </h5>
+                        <a href="{{ url_for('manage_complaints') }}" class="btn btn-modern btn-secondary-modern btn-sm">
+                            View All <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if recent_complaints %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Student</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for complaint in recent_complaints %}
+                                    <tr class="clickable-row {% if complaint.is_new_source %}new-source-row{% endif %}" data-url="{{ url_for('admin_complaint_details', complaint_id=complaint.id) }}">
+                                        <td><strong>#{{ complaint.id }}</strong></td>
+                                        <td>
+                                            {{ complaint.full_name }}
+                                            <br>
+                                            <small class="text-muted">{{ complaint.student_id }}</small>
+                                        </td>
+                                        <td>{{ complaint.category }}</td>
+                                        <td>
+                                            <span class="badge
+                                                {% if complaint.status == 'Pending' %}bg-warning
+                                                {% elif complaint.status == 'In Progress' %}bg-info
+                                                {% elif complaint.status == 'Rejected' %}badge-rejected
+                                                {% else %}bg-success{% endif %}">
+                                                {{ complaint.status }}
+                                            </span>
+                                        </td>
+                                        <td>{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
+                                        <td class="action-cell">
+                                            <div class="btn-group btn-group-sm" onclick="event.stopPropagation()">
+                                                {% if complaint.is_new_source %}
+                                                <span class="badge bg-danger me-1 align-self-center">New</span>
+                                                {% endif %}
+                                                <a href="{{ url_for('admin_complaint_details', complaint_id=complaint.id) }}"
+                                                   class="btn btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if complaint.status != 'Solved' %}
+                                                <a href="{{ url_for('admin_complaint_details', complaint_id=complaint.id) }}#update"
+                                                   class="btn btn-outline-warning">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                {% endif %}
+                                                <a href="{{ url_for('admin_messages') }}?student_id={{ complaint.student_id }}"
+                                                   class="btn btn-outline-info">
+                                                    <i class="fas fa-envelope"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox display-1 text-muted mb-3"></i>
+                            <h5 class="text-muted">No Complaints Yet</h5>
+                            <p class="text-muted">No complaints have been submitted by students.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+<style>
+.dashboard-welcome {
+    background: #ffffff;
+    color: #212529;
+    border: 1px solid #e9ecef;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+}
+
+.dashboard-welcome h1 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--brand-600);
+    font-size: 2.5rem;
+    letter-spacing: 0.02em;
+}
+
+.dashboard-welcome .lead {
+    font-size: 1.5rem;
+    color: #6c757d;
+    letter-spacing: 0.01em;
+}
+
+.notification-bell-wrapper {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 1100;
+}
+
+.notification-bell-btn {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #2c3e50;
+    box-shadow: 0 6px 16px rgba(13, 110, 253, 0.18);
+}
+
+.notification-bell-btn.has-unread i {
+    animation: bellShake 1.2s ease-in-out infinite;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #ef476f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+}
+
+.notification-panel {
+    position: absolute;
+    top: 56px;
+    right: 0;
+    width: 340px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(13, 110, 253, 0.2);
+    border: 1px solid #edf2ff;
+    display: none;
+}
+
+.notification-panel.show {
+    display: block;
+    animation: fadeInDrop 0.2s ease-out;
+}
+
+.notification-item {
+    display: block;
+    text-decoration: none;
+    color: #2c3e50;
+    padding: 12px 14px;
+    border-bottom: 1px solid #edf2ff;
+}
+
+.notification-item.unread {
+    background: #f5f8ff;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-time {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.notif-icon-wrap {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+}
+.notif-icon-msg      { background:#eff6ff; color:#2563eb; }
+.notif-icon-complaint{ background:#fff7ed; color:#ea580c; }
+.notif-icon-feedback { background:#fefce8; color:#ca8a04; }
+.notif-icon-default  { background:#f0fdf4; color:#16a34a; }
+
+.new-source-row {
+    background-color: #fff4e6 !important;
+    border-left: 3px solid #fd7e14;
+}
+
+@keyframes fadeInDrop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bellShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(10deg); }
+    75% { transform: rotate(-10deg); }
+}
+
+.dashboard-welcome.hidden-banner {
+    opacity: 0;
+    visibility: hidden;
+    max-height: 0;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+}
+
+.card {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.card-header {
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.card.border-0 {
+    box-shadow: none;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.list-group-item {
+    border: none;
+    padding: 1rem 0;
+}
+
+.list-group-item:first-child {
+    padding-top: 0;
+}
+
+.list-group-item:last-child {
+    padding-bottom: 0;
+}
+
+.progress {
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+.badge-rejected {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+.border-start {
+    border-left-width: 3px !important;
+}
+
+.btn-outline-primary, .btn-outline-success, .btn-outline-warning,
+.btn-outline-info, .btn-outline-secondary, .btn-outline-dark {
+    border-width: 1px;
+    padding: 0.75rem 1rem;
+}
+
+.btn-outline-primary:hover, .btn-outline-success:hover, .btn-outline-warning:hover,
+.btn-outline-info:hover, .btn-outline-secondary:hover, .btn-outline-dark:hover {
+    transition: none;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.stat-content {
+    order: 1;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #6c757d;
+    letter-spacing: 0.02em;
+}
+
+.stat-icon {
+    order: 3;
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+.stat-delta {
+    order: 2;
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+}
+
+.stat-success { border-top: 4px solid #198754; }
+.stat-warning { border-top: 4px solid #ffc107; }
+.stat-danger { border-top: 4px solid #dc3545; }
+.stat-info { border-top: 4px solid #0dcaf0; }
+.stat-primary { border-top: 4px solid #0d6efd; }
+
+</style>
+
+<script>
+// =============================================
+// LIVE NOTIFICATION POLLING (every 15 seconds)
+// =============================================
+(function() {
+    function updateBell(total) {
+        var bell  = document.getElementById('notificationBell');
+        var badge = document.getElementById('notificationBadge');
+        if (!bell) return;
+
+        if (total > 0) {
+            bell.classList.add('has-unread');
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.id = 'notificationBadge';
+                badge.className = 'notification-badge';
+                bell.appendChild(badge);
+            }
+            badge.textContent = total > 9 ? '9+' : total;
+            badge.style.display = '';
+        } else {
+            bell.classList.remove('has-unread');
+            if (badge) badge.style.display = 'none';
+        }
+    }
+
+    function pollNotifications() {
+        fetch('/admin/api/notification-counts')
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+                if (data && data.success) {
+                    updateBell(data.total);
+                }
+            })
+            .catch(function() {});
+    }
+
+    // Poll immediately on load, then every 15 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        pollNotifications();
+        setInterval(pollNotifications, 15000);
+    });
+})();
+
+// Notification bell panel toggle
+document.addEventListener('DOMContentLoaded', function() {
+    const bell = document.getElementById('notificationBell');
+    const panel = document.getElementById('notificationPanel');
+    if (!bell || !panel) {
+        return;
+    }
+
+    bell.addEventListener('click', function(e) {
+        e.stopPropagation();
+        panel.classList.toggle('show');
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!panel.contains(e.target) && !bell.contains(e.target)) {
+            panel.classList.remove('show');
+        }
+    });
+
+    panel.querySelectorAll('.notification-item[data-kind]').forEach((item) => {
+        item.addEventListener('click', function(e) {
+            const kind = item.dataset.kind;
+            if (!kind) return;
+            e.preventDefault();
+            const payload = {};
+            payload[kind] = true;
+            fetch('/admin/notifications/mark-read', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).finally(() => {
+                window.location.href = item.getAttribute('href');
+            });
+        });
+    });
+});
+
+// Make complaint rows clickable
+document.addEventListener('DOMContentLoaded', function() {
+    const clickableRows = document.querySelectorAll('.clickable-row');
+    
+    clickableRows.forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Don't navigate if clicking on action buttons
+            if (!e.target.closest('.action-cell')) {
+                const url = this.getAttribute('data-url');
+                if (url) {
+                    window.location.href = url;
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

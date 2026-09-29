@@ -1,0 +1,241 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Student Registration - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container mt-5 ccms-page">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary bg-gradient text-white text-center py-4">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Student Registration
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="full_name" class="form-label">Full Name</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="full_name"
+                                           name="full_name"
+                                           autocomplete="name"
+                                           autocapitalize="characters"
+                                           spellcheck="false"
+                                           required
+                                           placeholder="JUAN MIGUEL DELA CRUZ">
+                                    <div class="form-text">Automatically converted to uppercase</div>
+                                    <div class="invalid-feedback">Full name must use CAPITAL LETTERS only.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="student_id" class="form-label">Student ID</label>
+                                    <input type="text" class="form-control" id="student_id" name="student_id" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="username" name="username" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email"
+                                           class="form-control"
+                                           id="email"
+                                           name="email"
+                                           value="{{ verified_email }}"
+                                           readonly
+                                           required>
+                                    <div class="form-text">
+                                        Verified NEMSU email.
+                                        <a href="{{ url_for('student_register_email') }}?change=1">Change</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Course Dropdown -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="course" class="form-label">Course</label>
+                                    <select class="form-select" id="course" name="course" required>
+                                        <option value="" selected disabled>Select your course</option>
+
+                                        <optgroup label="College of Teacher Education">
+                                            <option value="BEED">Bachelor of Elementary Education (BEED)</option>
+                                            <option value="BSED">Bachelor of Secondary Education (BSED)</option>
+                                        </optgroup>
+
+                                        <optgroup label="College of Business and Management">
+                                            <option value="BSBA">Bachelor of Science in Business Administration (BSBA)</option>
+                                            <option value="BSHM">Bachelor of Science in Hospitality Management (BSHM)</option>
+                                        </optgroup>
+
+                                        <optgroup label="College of Arts and Sciences & Information Technology">
+                                            <option value="BSCS">Bachelor of Science in Computer Science (BSCS)</option>
+                                            <option value="BS Biology">Bachelor of Science in Biology (BS Biology)</option>
+                                        </optgroup>
+
+                                        <optgroup label="College of Engineering">
+                                            <option value="BSCE">Bachelor of Science in Civil Engineering (BSCE)</option>
+                                            <option value="BSEE">Bachelor of Science in Electrical Engineering (BSEE)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Year Level Dropdown -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="year_level" class="form-label">Year Level</label>
+                                    <select class="form-select" id="year_level" name="year_level" required>
+                                        <option value="" selected disabled>Select year level</option>
+                                        <option value="1">1st Year</option>
+                                        <option value="2">2nd Year</option>
+                                        <option value="3">3rd Year</option>
+                                        <option value="4">4th Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                    <div class="form-text">Password must be at least 8 characters long</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a>
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Register</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <p>Already have an account? <a href="{{ url_for('student_login') }}">Login here</a></p>
+                        <p><a href="{{ url_for('index') }}">← Back to Home</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>NEMSU CCMS - Student Agreement</h6>
+                <p>By registering for the NEMSU Complaint and Case Management System, you agree to:</p>
+                <ul>
+                    <li>Provide accurate and truthful information in all complaints</li>
+                    <li>Use the system responsibly and ethically</li>
+                    <li>Respect the privacy and rights of other users</li>
+                    <li>Not submit false or malicious complaints</li>
+                    <li>Follow university policies and guidelines</li>
+                </ul>
+                <p>Violation of these terms may result in account suspension or disciplinary action.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // FULL NAME: force uppercase and validate
+    const fullNameInput = document.getElementById('full_name');
+    function enforceUppercaseAndValidate() {
+        let rawValue = fullNameInput.value;
+        let upperValue = rawValue.toUpperCase();
+        if (rawValue !== upperValue) {
+            fullNameInput.value = upperValue;
+        }
+        // Validate no lowercase letters remain (should be none after conversion)
+        if (/[a-z]/.test(fullNameInput.value)) {
+            fullNameInput.setCustomValidity('Full name must use CAPITAL LETTERS only. Remove lowercase letters.');
+            fullNameInput.classList.add('is-invalid');
+            fullNameInput.classList.remove('is-valid');
+        } else {
+            fullNameInput.setCustomValidity('');
+            fullNameInput.classList.remove('is-invalid');
+            if (fullNameInput.value.trim()) {
+                fullNameInput.classList.add('is-valid');
+            } else {
+                fullNameInput.classList.remove('is-valid');
+            }
+        }
+    }
+    fullNameInput.addEventListener('input', enforceUppercaseAndValidate);
+    fullNameInput.addEventListener('blur', enforceUppercaseAndValidate);
+
+    // Password confirmation validation
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirm_password');
+
+    function validatePasswordMatch() {
+        if (passwordInput.value !== confirmInput.value) {
+            confirmInput.setCustomValidity('Passwords do not match');
+            confirmInput.classList.add('is-invalid');
+            confirmInput.classList.remove('is-valid');
+        } else {
+            confirmInput.setCustomValidity('');
+            confirmInput.classList.remove('is-invalid');
+            if (confirmInput.value) {
+                confirmInput.classList.add('is-valid');
+            } else {
+                confirmInput.classList.remove('is-valid');
+            }
+        }
+    }
+
+    function validatePasswordStrength() {
+        if (passwordInput.value.length < 8) {
+            passwordInput.setCustomValidity('Password must be at least 8 characters long');
+            passwordInput.classList.add('is-invalid');
+            passwordInput.classList.remove('is-valid');
+        } else {
+            passwordInput.setCustomValidity('');
+            passwordInput.classList.remove('is-invalid');
+            passwordInput.classList.add('is-valid');
+        }
+        if (confirmInput.value) validatePasswordMatch();
+    }
+
+    passwordInput.addEventListener('input', validatePasswordStrength);
+    confirmInput.addEventListener('input', validatePasswordMatch);
+</script>
+{% endblock %}

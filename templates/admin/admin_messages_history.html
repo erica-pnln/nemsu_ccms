@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Message History - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Message History for {{ student.full_name }} ({{ student.student_id }})</h3>
+        <a href="{{ url_for('admin_messages') }}" class="btn btn-secondary">Back</a>
+    </div>
+
+    {% if messages %}
+    <div class="table-responsive">
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Created At</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Message</th>
+                    <th>Attachment</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in messages %}
+                <tr>
+                    <td>{{ m.id }}</td>
+                    <td>{{ m.created_at }}</td>
+                    <td>{{ m.sender_name or m.sender_id }}</td>
+                    <td>{{ m.receiver_id }}</td>
+                    <td style="max-width:480px; white-space:normal;">{{ m.message }}</td>
+                    <td>
+                        {% if m.attachment_name %}
+                        <a href="{{ m.attachment_url }}" target="_blank">{{ m.attachment_name }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No messages found for this student.</div>
+    {% endif %}
+</div>
+{% endblock %}

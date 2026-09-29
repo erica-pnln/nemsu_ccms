@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    {% if session.user_id %}
+    <meta name="ccms-logged-in" content="true">
+    <meta name="ccms-user-role" content="{{ session.role }}">
+    {% endif %}
+    <title>{% block title %}NEMSU CCMS - Modern Web App{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=13.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-ui.css') }}?v=13.0">
+    <style>
+        .navbar-modern .nav-public-links .nav-link,
+        .navbar-modern .nav-public-links .nav-link i,
+        .navbar-modern .nav-user-badge .fw-semibold {
+            color: #2952cc !important;
+        }
+
+        /* ── Sidebar: give nav links room so "Manage Complaints" fits on one line ── */
+        .sidebar-modern.app-sidebar .nav-link {
+            white-space: nowrap;
+            font-size: 0.92rem;
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+        }
+        @media (min-width: 992px) {
+            .col-xl-2.mb-4, .col-lg-3.mb-4 {
+                flex: 0 0 auto;
+                width: 18%;
+            }
+            .col-xl-10.col-lg-9.ccms-main-content {
+                flex: 0 0 auto;
+                width: 82%;
+            }
+        }
+
+        /* ── Sidebar section labels (e.g. "Communication") ── */
+        .sidebar-section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #9ca3af;
+            margin-top: 0.15rem;
+        }
+
+        /* ── Sidebar account collapse toggle ── */
+        .sidebar-modern .nav-user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .sidebar-modern .nav-user-badge .avatar {
+            width: 28px;
+            height: 28px;
+            font-size: 0.8rem;
+        }
+        #accountMenu .nav-link {
+            padding-left: 2.25rem;
+        }
+        a[data-bs-toggle="collapse"][aria-expanded="true"] .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+        a[data-bs-toggle="collapse"] .fa-chevron-down {
+            transition: transform 0.2s ease;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body{% if session.user_id %} data-logged-in="true" data-user-role="{{ session.role }}"{% endif %}>
+    <!-- Modern Web App Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-modern">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+                NEMSUCCMS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Left side: Public links -->
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" style="color:#2952cc !important;" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>HOME
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="color:#2952cc !important;" href="{{ url_for('about') }}">
+                            <i class="fas fa-info-circle me-1"></i>About
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="color:#2952cc !important;" href="{{ url_for('contact') }}">
+                            <i class="fas fa-envelope me-1"></i>Contact
+                        </a>
+                    </li>
+                </ul>
+                <!-- Right side: User info + Login/Register -->
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    {% if session.user_id %}
+                        {% set display_name = session.full_name if session.full_name else session.username %}
+                        {% set name_parts = display_name.split() %}
+                        {% set first_initial = name_parts[0][0] if name_parts else '' %}
+                        {% set last_initial = name_parts[-1][0] if name_parts|length > 1 else '' %}
+                        <li class="nav-item">
+                            <div class="nav-user-badge">
+                                <div class="avatar">{{ (first_initial + last_initial)|upper }}</div>
+                                <div class="d-none d-lg-flex flex-column text-start">
+                                    <span class="fw-semibold" style="color:#2952cc !important;">{{ display_name }}</span>
+                                </div>
+                            </div>
+                        </li>
+                    {% else %}
+                        <!-- Login dropdown and Register for guests -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('student_login') }}">
+                                    <i class="fas fa-user-graduate"></i> Student Login
+                                </a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('admin_login') }}">
+                                    <i class="fas fa-user-shield"></i> Admin Login
+                                </a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('student_register') }}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <button id="appMenuToggleBtn" class="btn btn-primary menu-reveal-btn" type="button" aria-label="Show menu">
+        <i class="fas fa-bars"></i>
+        <span class="ms-2">Menu</span>
+    </button>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% elif category == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="app-shell">
+        {% if session.user_id %}
+            {% set display_name = session.full_name if session.full_name else session.username %}
+            {% set name_parts = display_name.split() %}
+            {% set first_initial = name_parts[0][0] if name_parts else '' %}
+            {% set last_initial = name_parts[-1][0] if name_parts|length > 1 else '' %}
+            <div class="container-fluid py-4">
+                <div class="row gx-4">
+                    <aside class="col-xl-2 col-lg-3 mb-4">
+                        <div class="sidebar-modern app-sidebar">
+                            <div class="sidebar-brand px-4 py-3 border-bottom">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="text-uppercase small text-secondary mb-1">Main Menu</div>
+                                        <h5 class="mb-0">{{ 'Administrator' if session.role == 'admin' else 'Student' }} Dashboard</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <nav class="nav flex-column p-3 gap-1">
+                                <a href="{{ url_for('admin_dashboard') if session.role == 'admin' else url_for('student_dashboard') }}" class="nav-link{% if request.endpoint in ['admin_dashboard', 'student_dashboard'] %} active{% endif %}">
+                                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                                    
+                                </a>
+                                {% if session.role == 'admin' %}
+                                    <a href="{{ url_for('manage_complaints') }}" class="nav-link{% if request.endpoint == 'manage_complaints' %} active{% endif %}">
+                                        <i class="fas fa-tasks me-2"></i> Manage Complaints
+                                    </a>
+                                    <a href="{{ url_for('manage_students') }}" class="nav-link{% if request.endpoint == 'manage_students' %} active{% endif %}">
+                                        <i class="fas fa-users me-2"></i> Manage Students
+                                    </a>
+                                    <a href="{{ url_for('admin_reports') }}" class="nav-link{% if request.endpoint == 'admin_reports' %} active{% endif %}">
+                                        <i class="fas fa-chart-bar me-2"></i> Reports
+                                    </a>
+                                    <hr class="my-2 mx-3" style="border-color:var(--border-base)">
+                                    <div class="sidebar-section-label px-3 pt-1 pb-1">Communication</div>
+                                    <a href="{{ url_for('admin_messages') }}" class="nav-link{% if request.endpoint == 'admin_messages' %} active{% endif %}">
+                                        <i class="fas fa-envelope me-2"></i> Messages
+                                        {% if unread_messages|default(0) > 0 %}<span class="badge bg-danger ms-auto">{{ unread_messages if unread_messages <= 9 else '9+' }}</span>{% endif %}
+                                    </a>
+                                    <a href="{{ url_for('admin_announcements') }}" class="nav-link{% if request.endpoint == 'admin_announcements' %} active{% endif %}">
+                                        <i class="fas fa-bullhorn me-2"></i> Announcements
+                                    </a>
+                                    <a href="{{ url_for('admin_feedback') }}" class="nav-link{% if request.endpoint == 'admin_feedback' %} active{% endif %}">
+                                        <i class="fas fa-star me-2"></i> Feedback
+                                        {% if qa_new_feedback_items|default(0) > 0 %}<span class="badge bg-primary ms-auto">{{ qa_new_feedback_items if qa_new_feedback_items <= 9 else '9+' }}</span>{% endif %}
+
+                                    </a>
+                                    <hr class="my-2 mx-3" style="border-color:var(--border-base)">
+                                    <a href="#" class="nav-link d-flex align-items-center" data-bs-toggle="collapse" data-bs-target="#accountMenu" aria-expanded="false">
+                                        <span class="nav-user-badge me-0">
+                                            <span class="d-flex flex-column text-start">
+                                                <span class="fw-semibold" style="color:#2952cc !important;">More ...</span>
+                                            </span>
+                                        </span>
+                                        <i class="fas fa-chevron-down ms-auto small"></i>
+                                    </a>
+                                    <div class="collapse" id="accountMenu">
+                                        <a href="{{ url_for('admin_profile') }}" class="nav-link{% if request.endpoint == 'admin_profile' %} active{% endif %}">
+                                            <i class="fas fa-user me-2"></i> Profile
+                                        </a>
+                                        <a href="{{ url_for('admin_settings') }}" class="nav-link{% if request.endpoint == 'admin_settings' %} active{% endif %}">
+                                            <i class="fas fa-cogs me-2"></i> Settings
+                                        </a>
+                                        <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <a href="{{ url_for('report_complaint') }}" class="nav-link{% if request.endpoint == 'report_complaint' %} active{% endif %}">
+                                        <i class="fas fa-flag me-2"></i> Submit Complaint
+                                    </a>
+                                    <a href="{{ url_for('previous_reports') }}" class="nav-link{% if request.endpoint == 'previous_reports' %} active{% endif %}">
+                                        <i class="fas fa-history me-2"></i> My Complaints
+                                    </a>
+                                    <hr class="my-2 mx-3" style="border-color:var(--border-base)">
+                                    <div class="sidebar-section-label px-3 pt-1 pb-1">Communication</div>
+                                    <a href="{{ url_for('student_messages') }}" class="nav-link{% if request.endpoint == 'student_messages' %} active{% endif %}">
+                                        <i class="fas fa-envelope me-2"></i> Messages
+                                    </a>
+                                    <a href="{{ url_for('student_announcements') }}" class="nav-link{% if request.endpoint == 'student_announcements' %} active{% endif %}">
+                                        <i class="fas fa-bullhorn me-2"></i> Announcements
+                                    </a>                          
+                                    <a href="{{ url_for('feedback') }}" class="nav-link{% if request.endpoint == 'feedback' %} active{% endif %}">
+                                        <i class="fas fa-star me-2"></i> Feedback
+                                    </a>
+                                    <hr class="my-2 mx-3" style="border-color:var(--border-base)">
+                                    <a href="{{ url_for('student_profile') }}" class="nav-link{% if request.endpoint == 'student_profile' %} active{% endif %}">
+                                        <i class="fas fa-user me-2"></i> Profile
+                                    </a>
+                                    <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+                                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                    </a>
+                                {% endif %}
+                            </nav>
+                        </div>
+                    </aside>
+                    <section class="col-xl-10 col-lg-9 ccms-main-content stagger-zone">
+                        {% block content %}{% endblock %}
+                    </section>
+                </div>
+            </div>
+        {% else %}
+            {{ self.content() }}
+        {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1"><i class="fas fa-graduation-cap me-1"></i> <strong>North Eastern Mindanao State University</strong></p>
+                    <p class="mb-0">Complaint and Concern Management System</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">&copy; 2024 NEMSU CCMS. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=4.1"></script>
+
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

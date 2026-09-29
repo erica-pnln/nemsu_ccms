@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}NEMSU CCMS - Home{% endblock %}
+
+{% block content %}
+<style>
+.ccms-hero {
+    background: #0C447C;
+    padding: 56px 0 64px;
+    position: relative;
+    overflow: hidden;
+}
+.ccms-hero::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.08);
+    pointer-events: none;
+}
+.ccms-hero::after {
+    content: '';
+    position: absolute;
+    right: -20px; bottom: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(55,138,221,.15);
+    pointer-events: none;
+}
+.ccms-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,.12);
+    color: #B5D4F4;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+}
+.ccms-hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 14px;
+}
+.ccms-hero h1 span { color: #EF9F27; }
+.ccms-hero .hero-sub {
+    color: rgba(255,255,255,.75);
+    font-size: .95rem;
+    line-height: 1.75;
+    margin-bottom: 28px;
+}
+.ccms-hero-emblem {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    border: 1.5px solid rgba(255,255,255,.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 46px;
+    color: #EF9F27;
+}
+.ccms-stats {
+    background: #fff;
+    border-bottom: 1px solid rgba(0,0,0,.08);
+}
+.ccms-stat {
+    padding: 20px 0;
+    text-align: center;
+    border-right: 1px solid rgba(0,0,0,.08);
+}
+.ccms-stat:last-child { border-right: none; }
+.ccms-stat-n {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #185FA5;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+.ccms-stat-l { font-size: 11px; color: #6c757d; letter-spacing: .02em; }
+.ccms-section { padding: 52px 0; }
+.ccms-section-alt { padding: 52px 0; background: #f8f9fb; }
+.ccms-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #185FA5;
+    background: #E6F1FB;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+.ccms-section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+.ccms-section-sub { font-size: .9rem; color: #6c757d; margin-bottom: 32px; }
+.ccms-fcard {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 12px;
+    padding: 24px 20px;
+    height: 100%;
+    transition: border-color .15s, transform .15s;
+}
+.ccms-fcard:hover { border-color: #378ADD; transform: translateY(-2px); }
+.ccms-ficon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+.ccms-fi-blue   { background: #E6F1FB; color: #185FA5; }
+.ccms-fi-green  { background: #EAF3DE; color: #3B6D11; }
+.ccms-fi-purple { background: #EEEDFE; color: #534AB7; }
+.ccms-fi-amber  { background: #FAEEDA; color: #854F0B; }
+.ccms-fcard h4 { font-size: .875rem; font-weight: 700; margin-bottom: 8px; color: #1a1a2e; }
+.ccms-fcard p  { font-size: .8rem; color: #6c757d; line-height: 1.65; margin: 0; }
+.ccms-pstep { text-align: center; padding: 0 8px; }
+.ccms-pnum {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: #185FA5;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+.ccms-pstep h5 { font-size: .875rem; font-weight: 700; margin-bottom: 6px; color: #1a1a2e; }
+.ccms-pstep p  { font-size: .8rem; color: #6c757d; line-height: 1.65; }
+.ccms-acard {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    padding: 32px 26px;
+    height: 100%;
+}
+.ccms-aicon {
+    width: 50px; height: 50px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+}
+.ccms-ai-blue  { background: #E6F1FB; color: #185FA5; }
+.ccms-ai-green { background: #EAF3DE; color: #3B6D11; }
+.ccms-acard h3 { font-size: 1rem; font-weight: 700; margin-bottom: 2px; color: #1a1a2e; }
+.ccms-role-tag { font-size: 11px; color: #6c757d; }
+.ccms-acard p  { font-size: .85rem; color: #6c757d; line-height: 1.65; margin-bottom: 22px; }
+.ccms-divider  { height: 1px; background: rgba(0,0,0,.07); margin-bottom: 22px; }
+.ccms-foot {
+    background: #0C447C;
+    padding: 18px 0;
+    text-align: center;
+}
+.ccms-foot p { font-size: .8rem; color: rgba(255,255,255,.5); margin: 0; }
+.ccms-foot span { color: rgba(255,255,255,.85); font-weight: 700; }
+</style>
+
+<!-- Hero -->
+<section class="ccms-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="ccms-hero-tag">
+                    <i class="fas fa-map-marker-alt"></i>
+                    NEMSU · Tandag Main Campus
+                </span>
+                <h1>Complaint and Concern Management System <br><span>North Eastern Mindanao State University</span></h1>
+                <p class="hero-sub">A confidential platform where students voice concerns, track progress, and connect directly with administrators — keeping campus life fair and safe for everyone.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('student_login') }}" class="btn btn-light fw-semibold">
+                        <i class="fas fa-sign-in-alt me-2"></i>Student login
+                    </a>
+                    <a href="{{ url_for('student_register') }}" class="btn btn-warning fw-semibold">
+                        <i class="fas fa-user-plus me-2"></i>Register
+                    </a>
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-outline-light">
+                        <i class="fas fa-user-shield me-2"></i>Admin login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-flex justify-content-center">
+                <div class="ccms-hero-emblem">
+                    <i class="fas fa-university"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats bar -->
+<div class="ccms-stats">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-6 col-md-3 ccms-stat">
+                <div class="ccms-stat-n">1,500+</div>
+                <div class="ccms-stat-l">Students served</div>
+            </div>
+            <div class="col-6 col-md-3 ccms-stat">
+                <div class="ccms-stat-n">500+</div>
+                <div class="ccms-stat-l">Cases resolved</div>
+            </div>
+            <div class="col-6 col-md-3 ccms-stat">
+                <div class="ccms-stat-n">15</div>
+                <div class="ccms-stat-l">Categories</div>
+            </div>
+            <div class="col-6 col-md-3 ccms-stat">
+                <div class="ccms-stat-n">24/7</div>
+                <div class="ccms-stat-l">Secure access</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<section class="ccms-section">
+    <div class="container">
+        <span class="ccms-label">Features</span>
+        <h2 class="ccms-section-title">Everything you need on campus</h2>
+        <p class="ccms-section-sub">From filing to resolution — all in one place.</p>
+        <div class="row g-3">
+            <div class="col-md-4 col-sm-6">
+                <div class="ccms-fcard">
+                    <div class="ccms-ficon ccms-fi-blue"><i class="fas fa-file-alt"></i></div>
+                    <h4>Report a complaint</h4>
+                    <p>15 categories, photo evidence support, and an instant case number on submission.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="ccms-fcard">
+                    <div class="ccms-ficon ccms-fi-green"><i class="fas fa-tasks"></i></div>
+                    <h4>Track progress</h4>
+                    <p>Real-time status updates and admin responses on every case you've filed.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="ccms-fcard">
+                    <div class="ccms-ficon ccms-fi-purple"><i class="fas fa-comments"></i></div>
+                    <h4>Direct messaging</h4>
+                    <p>Private channel between you and the administrator assigned to your case.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="ccms-fcard">
+                    <div class="ccms-ficon ccms-fi-blue"><i class="fas fa-lock"></i></div>
+                    <h4>Confidential</h4>
+                    <p>Your identity and report details are fully protected throughout the process.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="ccms-fcard">
+                    <div class="ccms-ficon ccms-fi-amber"><i class="fas fa-chart-bar"></i></div>
+                    <h4>Reports &amp; insights</h4>
+                    <p>Admins generate resolution reports to improve campus policies over time.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="ccms-fcard">
+                    <div class="ccms-ficon ccms-fi-green"><i class="fas fa-star"></i></div>
+                    <h4>Feedback</h4>
+                    <p>Rate resolutions and help administrators improve their response quality.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="ccms-section-alt">
+    <div class="container">
+        <span class="ccms-label">How it works</span>
+        <h2 class="ccms-section-title">Three steps to resolution</h2>
+        <p class="ccms-section-sub">Simple, transparent, and tracked end-to-end.</p>
+        <div class="row g-4">
+            <div class="col-md-4 ccms-pstep">
+                <div class="ccms-pnum">1</div>
+                <h5>Submit</h5>
+                <p>File your complaint with details and optional photo evidence across 15 categories.</p>
+            </div>
+            <div class="col-md-4 ccms-pstep">
+                <div class="ccms-pnum">2</div>
+                <h5>Track</h5>
+                <p>Receive updates as admin reviews and acts on your case in real time.</p>
+            </div>
+            <div class="col-md-4 ccms-pstep">
+                <div class="ccms-pnum">3</div>
+                <h5>Resolve</h5>
+                <p>Get notified of the outcome and give feedback on the resolution quality.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Access portals -->
+<section class="ccms-section">
+    <div class="container">
+        <span class="ccms-label">Portals</span>
+        <h2 class="ccms-section-title">Choose your access</h2>
+        <p class="ccms-section-sub">Students file and track complaints. Admins manage and resolve cases.</p>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="ccms-acard">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="ccms-aicon ccms-ai-blue"><i class="fas fa-user-graduate"></i></div>
+                        <div>
+                            <h3>Student</h3>
+                            <span class="ccms-role-tag">Registered NEMSU students</span>
+                        </div>
+                    </div>
+                    <div class="ccms-divider"></div>
+                    <p>File complaints, track case status, send messages to administrators, and provide feedback — all from one dashboard.</p>
+                    <a href="{{ url_for('student_login') }}" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-sign-in-alt me-2"></i>Student login
+                    </a>
+                    <a href="{{ url_for('student_register') }}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-user-plus me-2"></i>Create an account
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="ccms-acard">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="ccms-aicon ccms-ai-green"><i class="fas fa-user-shield"></i></div>
+                        <div>
+                            <h3>Administrator</h3>
+                            <span class="ccms-role-tag">Authorized personnel only</span>
+                        </div>
+                    </div>
+                    <div class="ccms-divider"></div>
+                    <p>Manage incoming complaints, respond to students, assign cases, and generate resolution reports to improve campus policy.</p>
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-success w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Admin login
+                    </a>
+                    <small class="d-block text-center text-muted mt-2">Requires authorized credentials</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

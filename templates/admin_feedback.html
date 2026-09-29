@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Student Feedback - Admin - NEMSU CCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4 ccms-page">
+    <div class="page-title">STUDENT FEEDBACK</div>
+    <div class="page-subtitle">Showing: All feedback · {{ feedbacks|length if feedbacks else 0 }} reviews</div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 class="card-title">{{ total_feedback }}</h3>
+                    <p class="card-text mb-0">Total Feedback</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 class="card-title">{{ avg_rating|floatformat(1) if avg_rating is not none else '0.0' }}/5</h3>
+                    <p class="card-text mb-0">Average Rating</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-info text-white">
+                <div class="card-body text-center">
+                    <h3 class="card-title">{{ (avg_rating/5*100)|round|int }}%</h3>
+                    <p class="card-text mb-0">Feedback Rate</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3 class="card-title">{{ rating_distribution|selectattr('rating', 'equalto', 5)|list|length }}</h3>
+                    <p class="card-text mb-0">5-Star Ratings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Distribution -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-chart-bar me-2"></i>Rating Distribution
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for rating in rating_distribution|sort(attribute='rating', reverse=true) %}
+                <div class="col-md-2 mb-3">
+                    <div class="text-center">
+                        <div class="h2 mb-1">
+                            {% for i in range(1, 6) %}
+                                {% if i <= rating.rating %}
+                                    <i class="fas fa-star text-warning"></i>
+                                {% else %}
+                                    <i class="far fa-star text-muted"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="progress mb-1" style="height: 20px;">
+                            <div class="progress-bar bg-warning" role="progressbar"
+                                 data-width="{{ (rating.count * 100 // total_feedback) if total_feedback > 0 else 0 }}"
+                                 style="width: 0%">
+                                {{ rating.count }}
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ ((rating.count/total_feedback * 100) if total_feedback > 0 else 0)|round(1) }}%</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Table -->
+    {% if feedbacks %}
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-comments me-2"></i>Recent Feedback
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-striped text-start">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Complaint</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for feedback in feedbacks %}
+                        <tr>
+                            <td>{{ feedback.student_name }}</td>
+                            <td>{{ feedback.complaint_id }}</td>
+                            <td>{{ feedback.rating }}/5</td>
+                            <td>{{ feedback.comment or '-' }}</td>
+                            <td>{{ feedback.created_at.strftime('%Y-%m-%d %H:%M') if feedback.created_at else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-comments display-1 text-muted mb-3"></i>
+            <h4 class="text-muted">No Feedback Available</h4>
+            <p class="text-muted">
+                No student feedback has been submitted yet.
+            </p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- STYLE -->
+<style>
+.student-feedback-content {
+    width: 100%;
+    padding: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.student-panel {
+    margin-bottom: 3rem;
+}
+
+.student-panel .card-body {
+    padding: 3rem;
+}
+
+.rating-stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.rating-stars .star-option {
+    cursor: pointer;
+    padding: 8px;
+    transition: transform 0.2s;
+    border: 2px solid transparent;
+    border-radius: 8px;
+}
+
+.rating-stars .star-option:hover {
+    transform: scale(1.1);
+}
+
+.rating-stars .star-option.selected {
+    border-color: #ffc107;
+    background: rgba(255, 193, 7, 0.1);
+}
+
+.rating-stars .star-option input[type="radio"] {
+    display: none;
+}
+
+.rating-stars .stars {
+    font-size: 1.8rem;
+    color: #ffc107;
+}
+
+.card {
+    border-radius: 15px;
+}
+
+.lead {
+    font-size: 1.3rem;
+    margin-bottom: 1.8rem;
+}
+
+.display-5 {
+    font-size: 3.2rem;
+}
+
+.form-control, .form-select {
+    font-size: 1.2rem;
+}
+
+.btn {
+    padding: 1rem 2.5rem;
+    font-size: 1.2rem;
+}
+
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+    padding-right: 2.25rem;
+}
+
+.history-row {
+    cursor: pointer;
+}
+
+.history-row:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+}
+</style>
+
+<!-- JavaScript for star rating -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const starOptions = document.querySelectorAll('.star-option');
+    
+    starOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove selected class from all options
+            starOptions.forEach(opt => opt.classList.remove('selected'));
+            // Add selected class to clicked option
+            this.classList.add('selected');
+        });
+        
+        // Add hover effect
+        option.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1)';
+        });
+        
+        option.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+});
+</script>
+
+{% endblock %}

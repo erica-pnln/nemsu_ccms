@@ -1,0 +1,1056 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - NEMSU CCMS{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Unified dashboard styling using design system */
+.web-app-container {
+    background: var(--page-bg);
+}
+
+.student-ui-page .stat-card-modern {
+    border-radius: 0 !important;
+    min-height: 7.5rem;
+}
+
+.notification-bell-wrapper {
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+}
+
+@media (max-width: 767.98px) {
+    .notification-bell-wrapper {
+        position: fixed;
+        top: 10px;
+        right: 12px;
+    }
+    .university-header-section {
+        padding-top: 5rem !important;
+    }
+    .university-title {
+        font-size: 0 !important;
+        line-height: 0 !important;
+    }
+    .university-title::after {
+        content: 'N E M S U';
+        display: block;
+        font-size: 2.4rem;
+        line-height: 1.05;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        color: #ffffff;
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+    }
+    .system-title {
+        font-size: 0 !important;
+        line-height: 0 !important;
+    }
+    .system-title::after {
+        content: 'Complaint & Concern Management System';
+        display: block;
+        font-size: 1rem;
+        line-height: 1.2;
+        font-weight: 600;
+        color: rgba(255,255,255,0.96);
+        margin-bottom: 0.6rem;
+    }
+    .university-motto {
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        font-size: 0.75rem !important;
+        line-height: 1.1 !important;
+        letter-spacing: 0.01em;
+    }
+    .university-motto br {
+        display: none;
+    }
+    .dashboard-mobile-summary {
+        display: block !important;
+    }
+    .dashboard-stats-cards {
+        display: none !important;
+    }
+    .dashboard-summary-pill {
+        min-height: 0;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 0;
+        padding: 0.75rem 1rem;
+        font-size: 0.88rem;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+    .dashboard-summary-pill strong {
+        font-size: 1rem;
+    }
+}
+
+.notification-bell-btn,
+.quick-ask-top-btn {
+    position: relative;
+    min-width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #2c3e50;
+    box-shadow: 0 6px 16px rgba(13, 110, 253, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.quick-ask-top-btn {
+    margin-right: 0.75rem;
+    padding: 0 0.8rem;
+}
+
+.quick-ask-top-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #2563eb;
+    margin-left: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.quick-ask-top-btn:hover,
+.notification-bell-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(13, 110, 253, 0.22);
+}
+
+.notification-bell-btn.has-unread i {
+    animation: bellShake 1.2s ease-in-out infinite;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #ef476f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+}
+
+.notification-panel {
+    position: absolute;
+    top: 56px;
+    right: 0;
+    width: 340px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(13, 110, 253, 0.2);
+    border: 1px solid #edf2ff;
+    display: none;
+}
+
+.notification-panel.show {
+    display: block;
+    animation: fadeInDrop 0.2s ease-out;
+}
+
+.notification-item {
+    display: block;
+    text-decoration: none;
+    color: #2c3e50;
+    padding: 12px 14px;
+    border-bottom: 1px solid #edf2ff;
+}
+
+.notification-item.unread {
+    background: #f5f8ff;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-time {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.notif-icon-wrap {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; flex-shrink: 0;
+}
+.notif-icon-msg      { background:#eff6ff; color:#2563eb; }
+.notif-icon-complaint{ background:#fff7ed; color:#ea580c; }
+.notif-icon-feedback { background:#fefce8; color:#ca8a04; }
+.notif-icon-announce { background:#f0fdf4; color:#16a34a; }
+.notif-icon-default  { background:#f5f5f5; color:#6b7280; }
+
+@keyframes fadeInDrop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bellShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(10deg); }
+    75% { transform: rotate(-10deg); }
+}
+
+/* Remove redundant border styling - handled by unified design system */
+
+/* Remove unnecessary spacing - base template handles layout properly */
+.student-dashboard-content {
+    width: 100%;
+    padding: 0;
+}
+
+.dashboard-stats-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.dashboard-mobile-summary {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .dashboard-mobile-summary {
+        display: block;
+    }
+
+    .dashboard-stats-cards {
+        display: none !important;
+    }
+}
+
+.dashboard-stats-cards .dashboard-stat-col {
+    flex: 1 1 calc(20% - 0.5rem);
+    max-width: calc(20% - 0.5rem);
+    min-width: 160px;
+}
+
+@media (max-width: 1199.98px) {
+    .dashboard-stats-cards .dashboard-stat-col {
+        flex: 1 1 calc(23% - 0.75rem);
+        max-width: calc(23% - 0.75rem);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .dashboard-stats-cards .dashboard-stat-col {
+        flex: 1 1 calc(32% - 0.75rem);
+        max-width: calc(32% - 0.75rem);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-stats-cards .dashboard-stat-col {
+        flex: 1 1 calc(50% - 0.75rem);
+        max-width: calc(50% - 0.75rem);
+    }
+}
+
+.student-ui-page .stat-card-modern {
+    border-radius: 1.75rem !important;
+}
+
+.student-page-header h2,
+.student-page-header .student-page-subtitle {
+    color: #ffffff !important;
+}
+
+.student-page-header h2 {
+    font-size: clamp(1.8rem, 2.5vw, 2.5rem);
+    font-weight: 800;
+}
+
+.student-page-header .student-page-subtitle {
+    color: rgba(255,255,255,0.92) !important;
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+<div class="student-ui-page web-app-container ccms-page" data-unread-messages="{{ unread_messages }}" data-notification-total="{{ notification_total }}">
+    <!-- Modern Web App Dashboard -->
+        <div class="notification-bell-wrapper">
+            <button id="dashboardQuickAskTopBtn" type="button" class="quick-ask-top-btn" data-bs-toggle="modal" data-bs-target="#dashboardQuickAskModal" aria-label="Quick Ask">
+                <i class="fas fa-robot"></i>
+                <span class="quick-ask-top-label">Quick Ask</span>
+            </button>
+            <button id="notificationBell" class="notification-bell-btn {% if notification_total > 0 %}has-unread{% endif %}" type="button" aria-label="Notifications">
+                <i class="fas fa-bell"></i>
+                {% if notification_total > 0 %}
+                <span id="notificationBadge" class="notification-badge">{{ notification_total if notification_total <= 9 else '9+' }}</span>
+                {% endif %}
+            </button>
+            <div id="notificationPanel" class="notification-panel">
+                {% if notification_items %}
+                    {% for item in notification_items %}
+                    <a
+                        href="{{ item.url }}"
+                        class="notification-item {% if item.unread %}unread{% endif %}"
+                        data-kind="{{ item.kind }}"
+                    >
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="notif-icon-wrap
+                                {% if item.kind == 'messages' %}notif-icon-msg
+                                {% elif item.kind == 'complaint_updates' %}notif-icon-complaint
+                                {% elif item.kind == 'feedback' %}notif-icon-feedback
+                                {% elif item.kind == 'announcements' %}notif-icon-announce
+                                {% else %}notif-icon-default{% endif %}">
+                                {% if item.kind == 'messages' %}
+                                <i class="fas fa-envelope"></i>
+                                {% elif item.kind == 'complaint_updates' %}
+                                <i class="fas fa-file-alt"></i>
+                                {% elif item.kind == 'feedback' %}
+                                <i class="fas fa-star"></i>
+                                {% elif item.kind == 'announcements' %}
+                                <i class="fas fa-bullhorn"></i>
+                                {% else %}
+                                <i class="fas fa-bell"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold" style="font-size:0.88rem;">{{ item.message }}</div>
+                                <div class="notification-time">{{ item.time_text }}</div>
+                            </div>
+                            <span class="badge bg-danger rounded-pill align-self-start" style="font-size:0.72rem;">{{ item.count if item.count <= 9 else '9+' }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="notification-item text-center py-4">
+                        <i class="fas fa-check-circle text-success mb-2" style="font-size:1.5rem;display:block;"></i>
+                        <div class="fw-semibold">No new notifications</div>
+                        <div class="notification-time">You're all caught up.</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-12">
+                <div class="university-header-section text-center mb-4 reveal-on-scroll" style="background: linear-gradient(135deg, #0C447C 0%, #2563EB 100%) !important; border: none !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08) !important;">
+                    <h1 class="university-title" data-typing="NORTH EASTERN MINDANAO STATE UNIVERSITY" data-typing-speed="55" style="color: #ffffff !important;">NORTH EASTERN MINDANAO STATE UNIVERSITY</h1>
+                    <h1 class="system-title" data-typing="Complaint and Concern Management System" data-typing-speed="65" data-typing-delay="3200" style="color: #ffffff !important;">Complaint and Concern Management System</h1>
+                    <p class="university-motto reveal-on-scroll" style="color: rgba(255,255,255,0.85) !important;"><br>Your Voice, Our Action as part of NEMSU. You Matter!</p>
+                </div>
+
+                <div class="dashboard-mobile-summary bg-white rounded-4 shadow-sm p-3 mb-3 d-none">
+                    <div class="d-flex align-items-center gap-2 overflow-auto text-nowrap">
+                        <span class="dashboard-summary-pill bg-primary text-white rounded-pill px-3 py-2">
+                            Total <strong>{{ total_complaints }}</strong>
+                        </span>
+                        <span class="dashboard-summary-pill bg-warning text-dark rounded-pill px-3 py-2">
+                            Pending <strong>{{ pending_complaints }}</strong>
+                        </span>
+                        <span class="dashboard-summary-pill bg-info text-white rounded-pill px-3 py-2">
+                            In Progress <strong>{{ in_progress_complaints }}</strong>
+                        </span>
+                        <span class="dashboard-summary-pill bg-success text-white rounded-pill px-3 py-2">
+                            Solved <strong>{{ solved_complaints }}</strong>
+                        </span>
+                        <span class="dashboard-summary-pill bg-danger text-white rounded-pill px-3 py-2">
+                            Rejected <strong>{{ rejected_complaints }}</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 dashboard-stats-cards">
+                    <div class="dashboard-stat-col">
+                        <div class="stat-card-modern blue-shade-1">
+                            <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="stat-number">{{ total_complaints }}</div>
+                            <div class="stat-label">Total Complaints</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-col">
+                        <div class="stat-card-modern blue-shade-2">
+                            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            <div class="stat-number">{{ pending_complaints }}</div>
+                            <div class="stat-label" style="color: #f59e0b;">Pending</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-col">
+                        <div class="stat-card-modern blue-shade-3">
+                            <div class="stat-icon"><i class="fas fa-spinner"></i></div>
+                            <div class="stat-number">{{ in_progress_complaints }}</div>
+                            <div class="stat-label" style="color: #0ea5e9;">In Progress</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-col">
+                        <div class="stat-card-modern blue-shade-4">
+                            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-number">{{ solved_complaints }}</div>
+                            <div class="stat-label" style="color: #16a34a;">Solved</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-col">
+                        <div class="stat-card-modern blue-shade-5">
+                            <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                            <div class="stat-number">{{ rejected_complaints }}</div>
+                            <div class="stat-label" style="color: #ef4444;">Rejected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="student-panel mt-4">
+                    <div class="student-panel-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Complaints</h5>
+                        <a href="{{ url_for('previous_reports') }}" class="btn btn-light btn-sm">
+                            View All <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="student-panel-body">
+                        {% if recent_complaints %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Category</th>
+                                        <th>Date Submitted</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for complaint in recent_complaints %}
+                                    <tr class="clickable-row" data-url="{{ url_for('complaint_details', complaint_id=complaint.id) }}">
+                                        <td><strong>#{{ complaint.id }}</strong></td>
+                                        <td>{{ complaint.category }}</td>
+                                        <td>{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <span class="badge
+                                                {% if complaint.status == 'Pending' %}bg-warning
+                                                {% elif complaint.status == 'In Progress' %}bg-info
+                                                {% elif complaint.status == 'Rejected' %}badge-rejected
+                                                {% else %}bg-success{% endif %}">
+                                                {{ complaint.status }}
+                                            </span>
+                                        </td>
+                                        <td class="action-cell">
+                                            <div class="btn-group btn-group-sm" onclick="event.stopPropagation()">
+                                                <a href="{{ url_for('complaint_details', complaint_id=complaint.id) }}" class="btn btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if complaint.status == 'Solved' %}
+                                                <a href="{{ url_for('feedback') }}?complaint_id={{ complaint.id }}" class="btn btn-outline-success">
+                                                    <i class="fas fa-star"></i>
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox display-1 text-muted mb-3"></i>
+                            <h5 class="text-muted">No Complaints Yet</h5>
+                            <p class="text-muted">You haven't submitted any complaints yet.</p>
+                            <a href="{{ url_for('report_complaint') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Submit Your First Complaint
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="student-panel mt-4">
+                    <div class="student-panel-header">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Emergency Contacts</h5>
+                    </div>
+                    <div class="student-panel-body">
+                        <div class="row g-3">
+                            <div class="col-lg-4 col-md-6">
+                                <div class="emergency-item">
+                                    <div class="emergency-icon emergency-danger"><i class="fas fa-shield-alt"></i></div>
+                                    <div>
+                                        <h6 class="mb-1">Campus Security</h6>
+                                        <small class="text-muted">(086) 123-4567 Ext. 911</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                                <div class="emergency-item">
+                                    <div class="emergency-icon emergency-warning"><i class="fas fa-user-graduate"></i></div>
+                                    <div>
+                                        <h6 class="mb-1">Student Affairs</h6>
+                                        <small class="text-muted">(086) 123-4567 Ext. 222</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                                <div class="emergency-item">
+                                    <div class="emergency-icon emergency-info"><i class="fas fa-heart"></i></div>
+                                    <div>
+                                        <h6 class="mb-1">Guidance Office</h6>
+                                        <small class="text-muted">(086) 123-4567 Ext. 333</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="student-panel mt-4">
+                    <div class="student-panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="mb-0"><i class="fas fa-circle-question me-2"></i>Quick Help</h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#dashboardQuickHelpModal">
+                                Open Quick Help
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#dashboardQuickAskModal">
+                                <i class="fas fa-robot me-1"></i>Open Quick Ask
+                            </button>
+                        </div>
+                    </div>
+                    <div class="student-panel-body">
+                        <div class="row g-2">
+                            <div class="col-md-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-primary w-100 dashboard-help-topic" data-topic="submit">
+                                    <i class="fas fa-file-circle-plus me-1"></i>Submit Complaint
+                                </button>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-primary w-100 dashboard-help-topic" data-topic="status">
+                                    <i class="fas fa-magnifying-glass me-1"></i>Check Status
+                                </button>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-primary w-100 dashboard-help-topic" data-topic="message">
+                                    <i class="fas fa-envelope-open-text me-1"></i>Message Admin
+                                </button>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <button type="button" class="btn btn-outline-primary w-100 dashboard-help-topic" data-topic="feedback">
+                                    <i class="fas fa-star me-1"></i>Give Feedback
+                                </button>
+                            </div>
+                        </div>
+                        <div id="dashboardQuickHelpAnswer" class="dashboard-help-answer mt-3 d-none"></div>
+                        <p class="text-muted small mt-3 mb-0">
+                            Need chat-style help? Quick Help is also available in <strong>Messages</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+</div>
+
+<div class="modal fade" id="dashboardQuickHelpModal" tabindex="-1" aria-labelledby="dashboardQuickHelpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-brand text-white">
+                <h5 class="modal-title" id="dashboardQuickHelpModalLabel">
+                    <i class="fas fa-circle-question me-2"></i>Quick Help - Dashboard
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary text-start dashboard-help-topic" data-topic="submit">
+                        <i class="fas fa-file-circle-plus me-2"></i>How to submit a complaint
+                    </button>
+                    <button class="btn btn-outline-primary text-start dashboard-help-topic" data-topic="status">
+                        <i class="fas fa-magnifying-glass me-2"></i>How to check complaint status
+                    </button>
+                    <button class="btn btn-outline-primary text-start dashboard-help-topic" data-topic="message">
+                        <i class="fas fa-envelope-open-text me-2"></i>How to message admin
+                    </button>
+                    <button class="btn btn-outline-primary text-start dashboard-help-topic" data-topic="feedback">
+                        <i class="fas fa-star me-2"></i>How to give feedback
+                    </button>
+                </div>
+                <div id="dashboardQuickHelpModalAnswer" class="dashboard-help-answer mt-3 d-none"></div>
+                <div class="alert alert-light border mt-3 mb-0">
+                    <i class="fas fa-comments me-1"></i>
+                    You can also use Quick Help in the <a href="{{ url_for('student_messages') }}">Messages</a> page.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="dashboardQuickAskModal" tabindex="-1" aria-labelledby="dashboardQuickAskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+                <h5 class="modal-title text-white" id="dashboardQuickAskModalLabel">
+                    <i class="fas fa-robot me-2"></i>Quick Ask &mdash; System Guide
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="qa-messages" style="height:320px;overflow-y:auto;background:#f0f4ff;padding:12px;">
+                    <div class="qa-bubble qa-bot mb-2">
+                        <div class="qa-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="qa-text">
+                            Hi! I'm the <strong>NEMSU CCMS Guide</strong>.<br>
+                            Ask me anything about how to use this system! Try a quick topic below or type your question.
+                        </div>
+                    </div>
+                </div>
+                <div class="px-5 pt-2 pb-2 border-top bg-light">
+                    <small class="text-muted fw-semibold d-block mb-1" style="font-size:0.95rem;">Quick Topics:</small>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm qa-topic-btn" data-topic="how_to_submit"><i class="fas fa-file-plus me-1"></i>Submit Complaint</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="check_status"><i class="fas fa-search me-1"></i>Check Status</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="send_message"><i class="fas fa-envelope me-1"></i>Send Message</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="give_feedback"><i class="fas fa-star me-1"></i>Give Feedback</button>
+                        <button class="btn btn-sm qa-topic-btn" data-topic="what_is_ccms"><i class="fas fa-info-circle me-1"></i>About CCMS</button>
+                    </div>
+                </div>
+                <div class="px-3 py-3 border-top bg-white">
+                    <h6 class="mb-0"><em>Choose a quick topic above to get started.</em></h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-welcome {
+    background: #ffffff;
+    color: #212529;
+    border: 1px solid #e9ecef;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+}
+
+.dashboard-welcome h1 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--brand-600);
+    font-size: 2.5rem;
+    letter-spacing: 0.02em;
+}
+
+.dashboard-welcome .lead {
+    font-size: 1.5rem;
+    color: #6c757d;
+    letter-spacing: 0.01em;
+}
+
+.dashboard-welcome.hidden-banner {
+    opacity: 0;
+    visibility: hidden;
+    max-height: 0;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+}
+
+.card {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.card-header {
+    border-bottom: 1px solid #e9ecef;
+    background: #ffffff;
+}
+
+.card.border-0 {
+    box-shadow: none;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+.badge-rejected {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+.btn-outline-primary, .btn-outline-success, .btn-outline-warning,
+.btn-outline-info, .btn-outline-secondary, .btn-outline-dark {
+    border-width: 1px;
+    padding: 0.75rem 1rem;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.stat-content {
+    order: 1;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #6c757d;
+    letter-spacing: 0.02em;
+}
+
+.stat-icon {
+    order: 3;
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+.stat-delta {
+    order: 2;
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+}
+
+.stat-success { border-top: 4px solid #198754; }
+.stat-warning { border-top: 4px solid #ffc107; }
+.stat-danger { border-top: 4px solid #dc3545; }
+.stat-info { border-top: 4px solid #0dcaf0; }
+.stat-primary { border-top: 4px solid #0d6efd; }
+
+/* University Header Styles */
+.university-header-section {
+    background: linear-gradient(135deg, #0066cc 0%, #0052a3 50%, #003d7a 100%);
+    padding: 2rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    border-left: 4px solid #004085;
+    border-right: 4px solid #004085;
+    box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+}
+
+.university-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.system-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.01em;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.university-motto {
+    font-size: 1.1rem;
+    font-style: italic;
+    color: #ffffff;
+    margin-bottom: 0;
+    font-weight: 500;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.dashboard-hero {
+    border-left: 4px solid var(--brand-500);
+}
+
+.emergency-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-md);
+    padding: 0.75rem;
+    background: var(--surface-subtle);
+}
+
+.emergency-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.emergency-danger { background: #dc2626; }
+.emergency-warning { background: #d97706; }
+.emergency-info { background: #0284c7; }
+
+.dashboard-help-answer {
+    border: 1px solid var(--border-base);
+    border-radius: var(--r-md);
+    background: var(--surface-subtle);
+    padding: 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+}
+
+/* Quick Ask styles */
+.qa-bubble { display:flex; align-items:flex-start; gap:0.45rem; }
+.qa-avatar {
+    width:27px; height:27px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:0.7rem; flex-shrink:0;
+}
+.qa-avatar-user { background:linear-gradient(135deg,#16a34a,#15803d); }
+.qa-text {
+    background:#fff; border:1px solid #e5e7eb;
+    border-radius:12px 12px 12px 3px;
+    padding:7px 11px; font-size:0.82rem; color:#1f2937;
+    max-width:88%; line-height:1.5;
+}
+.qa-user .qa-text {
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff; border:none; border-radius:12px 12px 3px 12px;
+}
+.qa-topic-btn {
+    font-size:0.72rem; padding:0.22rem 0.55rem;
+    border-radius:20px; border:1px solid #bfdbfe;
+    background:#eff6ff; color:#2563eb; font-weight:500;
+}
+.qa-topic-btn:hover { background:#dbeafe; }
+.modal {
+    position: fixed !important;
+    z-index: 2005 !important;
+}
+.modal-dialog,
+.modal-content {
+    z-index: 2005 !important;
+}
+.modal-backdrop {
+    z-index: 2000 !important;
+}
+.modal-backdrop.show {
+    opacity: 0.45 !important;
+}
+</style>
+
+<script>
+// Auto-refresh dashboard every 60 seconds for real-time updates
+setTimeout(function() {
+    window.location.reload();
+}, 60000);
+
+// Notification bell behavior
+document.addEventListener('DOMContentLoaded', function() {
+    const bell = document.getElementById('notificationBell');
+    const panel = document.getElementById('notificationPanel');
+    if (!bell || !panel) {
+        return;
+    }
+
+    bell.addEventListener('click', function(e) {
+        e.stopPropagation();
+        panel.classList.toggle('show');
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!panel.contains(e.target) && !bell.contains(e.target)) {
+            panel.classList.remove('show');
+        }
+    });
+
+    panel.querySelectorAll('.notification-item[data-kind]').forEach((item) => {
+        item.addEventListener('click', function(e) {
+            const kind = item.dataset.kind;
+            if (!kind) return;
+            e.preventDefault();
+            const payload = {};
+            payload[kind] = true;
+            fetch('/student/notifications/mark-read', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).finally(() => {
+                window.location.href = item.getAttribute('href');
+            });
+        });
+    });
+});
+
+// Unified design system - no need for forced color changes
+
+
+// Make complaint rows clickable
+document.addEventListener('DOMContentLoaded', function() {
+    const clickableRows = document.querySelectorAll('.clickable-row');
+    
+    clickableRows.forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Don't navigate if clicking on action buttons
+            if (!e.target.closest('.action-cell')) {
+                const url = this.getAttribute('data-url');
+                if (url) {
+                    window.location.href = url;
+                }
+            }
+        });
+    });
+
+    const helpAnswers = {
+        submit: '<strong>Submit Complaint:</strong> Open <em>File Complaint</em>, fill in category, date, location, and description, then submit.',
+        status: '<strong>Check Status:</strong> Open <em>My Complaints</em> to track if your case is Pending, In Progress, Solved, or Rejected.',
+        message: '<strong>Message Admin:</strong> Go to <em>Messages</em>, type your concern, and send with optional attachments.',
+        feedback: '<strong>Give Feedback:</strong> Open <em>Feedback</em> and rate solved complaints to help improve services.'
+    };
+
+    function setQuickHelpAnswer(topic) {
+        const html = helpAnswers[topic];
+        if (!html) return;
+        const panel = document.getElementById('dashboardQuickHelpAnswer');
+        const modalPanel = document.getElementById('dashboardQuickHelpModalAnswer');
+        [panel, modalPanel].forEach((el) => {
+            if (el) {
+                el.innerHTML = html;
+                el.classList.remove('d-none');
+            }
+        });
+    }
+
+    document.querySelectorAll('.dashboard-help-topic').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            setQuickHelpAnswer(btn.dataset.topic);
+        });
+    });
+
+    // Quick Ask on Dashboard
+    const qaTopicButtons = document.querySelectorAll('.qa-topic-btn');
+    qaTopicButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const topic = btn.dataset.topic;
+            const resp = qaResponses[topic];
+            if (resp) {
+                addQaMessage(resp.q, 'user', false);
+                setTimeout(() => addQaMessage(resp.a, 'bot', true), 350);
+            }
+        });
+    });
+
+    const qaInput = document.getElementById('qa-input');
+    const qaSendBtn = document.getElementById('qa-send-btn');
+    function sendQaQuestion() {
+        if (!qaInput) return;
+        const value = qaInput.value.trim();
+        if (!value) return;
+        handleQaInput(value);
+        qaInput.value = '';
+    }
+    if (qaSendBtn) qaSendBtn.addEventListener('click', sendQaQuestion);
+    if (qaInput) qaInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendQaQuestion();
+        }
+    });
+});
+
+const qaResponses = {
+    how_to_submit: {
+        q: 'How do I submit a complaint?',
+        a: '<strong>How to Submit a Complaint:</strong><br>1. Go to your <strong>Dashboard</strong> and click <em>File Complaint</em> in the menu.<br>2. Select the <strong>Category</strong> (Academic, Facilities, etc.).<br>3. Fill in the <strong>incident date, time, location</strong>, and write a clear <strong>description</strong>.<br>4. Optionally attach a <strong>photo or file</strong> as evidence.<br>5. Click <strong>Submit</strong>. You will receive a Complaint ID - keep it for reference!<br><br>Tip: Use the AI rewrite feature to improve your complaint text.'
+    },
+    check_status: {
+        q: 'How do I check my complaint status?',
+        a: '<strong>How to Check Complaint Status:</strong><br>1. Go to <strong>My Complaints</strong> from the menu.<br>2. You will see all your complaints with their current status:<br><br>Pending = Received, waiting for review<br>In Progress = Admin is working on it<br>Solved = Resolved<br>Rejected = Could not be processed<br><br>3. Click any complaint to see details and admin responses.'
+    },
+    send_message: {
+        q: 'How do I send a message to admin?',
+        a: '<strong>How to Send a Message:</strong><br>1. Go to <strong>Messages</strong> and type your concern in the input box.<br>2. Press <strong>Enter</strong> or click the send button.<br>3. Attach files if needed using the paperclip button.<br>4. The green dot means the admin is <strong>online</strong>.<br><br>Note: This chat is for asking about system use; use Messages to send direct admin requests.'
+    },
+    give_feedback: {
+        q: 'How do I give feedback?',
+        a: '<strong>How to Give Feedback:</strong><br>1. Open <strong>Feedback</strong> from the student menu.<br>2. Select the complaint you want to rate.<br>3. Provide a star rating and optional comment.<br>4. Click <strong>Submit Feedback</strong>.<br><br>Your feedback improves NEMSU services for all students.'
+    },
+    what_is_ccms: {
+        q: 'What is NEMSU CCMS?',
+        a: '<strong>About NEMSU CCMS:</strong><br>The Complaint and Concern Management System (CCMS) is a confidential platform for <strong>NEMSU students</strong> to submit complaints, track case progress, message administrators, and provide feedback. Your submissions are handled with care and confidentiality.'
+    }
+};
+
+function addQaMessage(text, sender, isHtml) {
+    const container = document.getElementById('qa-messages');
+    if (!container) return;
+    const div = document.createElement('div');
+    div.className = 'qa-bubble ' + (sender === 'bot' ? 'qa-bot' : 'qa-user') + ' mb-2';
+    div.style.flexDirection = sender === 'bot' ? 'row' : 'row-reverse';
+    const iconClass = sender === 'bot' ? 'fas fa-robot' : 'fas fa-user-graduate';
+    const avatarClass = sender === 'bot' ? 'qa-avatar' : 'qa-avatar qa-avatar-user';
+    const icon = '<div class="' + avatarClass + '"><i class="' + iconClass + '"></i></div>';
+    const textDiv = document.createElement('div');
+    textDiv.className = 'qa-text';
+    if (isHtml) { textDiv.innerHTML = text; } else { textDiv.textContent = text; }
+    div.innerHTML = icon;
+    div.appendChild(textDiv);
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function handleQaInput(text) {
+    if (!text.trim()) return;
+    addQaMessage(text, 'user', false);
+    const t = text.toLowerCase();
+    let response = null;
+    if (/submit|file|complain|report/i.test(t)) response = qaResponses.how_to_submit;
+    else if (/status|pending|progress|track|check/i.test(t)) response = qaResponses.check_status;
+    else if (/message|send|chat|talk/i.test(t)) response = qaResponses.send_message;
+    else if (/feedback|rate|rating|review/i.test(t)) response = qaResponses.give_feedback;
+    else if (/what is|ccms|system|about/i.test(t)) response = qaResponses.what_is_ccms;
+    setTimeout(function() {
+        if (response) {
+            addQaMessage(response.a, 'bot', true);
+        } else {
+            addQaMessage('I am not sure about that. Try asking about: How to submit a complaint, How to check complaint status, How to send a message, How to give feedback, or tap one of the quick topic buttons!', 'bot', false);
+        }
+    }, 380);
+}
+</script>
+
+
+{% endblock %}
